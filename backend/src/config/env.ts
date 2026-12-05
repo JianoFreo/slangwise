@@ -32,6 +32,8 @@ export const ENV = {
   ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY ?? "",
   ELEVENLABS_VOICE_ID: process.env.ELEVENLABS_VOICE_ID ?? "",
   TTS_URL: (process.env.TTS_URL ?? "http://localhost:5100").replace(/\/$/, ""),
+  // SapinSapin's ONNX voice currently produces a buzz, so it is off unless SAPINSAPIN_TTS=1
+  SAPINSAPIN_TTS: process.env.SAPINSAPIN_TTS === "1",
   AI_MODEL: process.env.AI_MODEL ?? "claude-sonnet-5-5",
   AI_FAST_MODEL: process.env.AI_FAST_MODEL ?? "claude-haiku-5-5",
   AI_DAILY_LIMIT: Number(process.env.AI_DAILY_LIMIT ?? 60),

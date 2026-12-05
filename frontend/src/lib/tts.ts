@@ -1,4 +1,5 @@
 import { api } from "./axios";
+import { toast } from "../components/ui";
 
 /*
  * Voice priority:
@@ -50,13 +51,38 @@ function stop() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
-function browserVoice(text: string, languageCode: string) {
-  if (!("speechSynthesis" in window)) return;
+/** Voices load asynchronously in Chrome: wait briefly for the list on first use. */
+function loadVoices(): Promise<SpeechSynthesisVoice[]> {
+  const now = window.speechSynthesis.getVoices();
+  if (now.length) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const done = () => resolve(window.speechSynthesis.getVoices());
+    window.speechSynthesis.addEventListener("voiceschanged", done, { once: true });
+    setTimeout(done, 1500);
+  });
+}
+
+/**
+ * Last resort: the browser's own voice. Most Windows machines have no Filipino voice, and asking for
+ * fil-PH without one can stay silent, so fall back to a close-sounding installed voice instead.
+ */
+async function browserVoice(text: string, languageCode: string): Promise<boolean> {
+  if (!("speechSynthesis" in window)) return false;
+  const voices = await loadVoices();
+  const voice = voices.find((v) => /^(fil|tl)/i.test(v.lang))
+    ?? (languageCode === "ceb" ? voices.find((v) => /^ceb/i.test(v.lang)) : undefined)
+    ?? voices.find((v) => /^(id|ms)/i.test(v.lang)) // Indonesian/Malay read Filipino spelling closely
+    ?? voices.find((v) => v.default) ?? voices[0];
+  if (!voice) return false;
   const u = new SpeechSynthesisUtterance(text);
-  u.voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith("fil") || v.lang.startsWith("tl")) ?? null;
-  u.lang = languageCode === "ceb" ? "ceb-PH" : "fil-PH";
+  u.voice = voice;
+  u.lang = voice.lang;
   u.rate = 0.9;
-  window.speechSynthesis.speak(u);
+  return new Promise((resolve) => {
+    u.onend = () => resolve(true);
+    u.onerror = () => resolve(false);
+    window.speechSynthesis.speak(u);
+  });
 }
 
 export async function speakNatural(text: string, languageCode = "tl-taglish") {
@@ -82,7 +108,10 @@ export async function speakNatural(text: string, languageCode = "tl-taglish") {
     currentAudio = new Audio(url);
     currentAudio.onended = () => URL.revokeObjectURL(url);
     await currentAudio.play();
-  } catch {
-    browserVoice(text, languageCode);
+  } catch (e) {
+    console.warn("Server voice unavailable, using the browser voice:", e);
+    if (!(await browserVoice(text, languageCode))) {
+      toast.error("Couldn't play audio. Is the backend running? Check your volume too.");
+    }
   }
 }

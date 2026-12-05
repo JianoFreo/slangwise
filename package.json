@@ -5,6 +5,7 @@
     "build": "npm --prefix frontend install --include=dev && npm --prefix frontend run build && npm --prefix backend install --include=dev && npm --prefix backend run build && npm --prefix backend run db:init",
     "start": "npm --prefix backend start",
     "dev:backend": "npm --prefix backend run dev",
-    "dev:frontend": "npm --prefix frontend run dev"
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:tts": "tts\\.venv\\Scripts\\python.exe tts/server.py"
   }
 }

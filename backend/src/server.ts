@@ -10,7 +10,7 @@ await syncSchema();
 const server = buildApp().listen(ENV.PORT, () => {
   console.log(`Slangwise listening on ${ENV.PORT}`);
   console.log(ENV.AI_PROVIDER === "ollama" ? `AI: local Ollama (${ENV.OLLAMA_MODEL}) at ${ENV.OLLAMA_URL}` : `AI: Claude (${ENV.AI_MODEL})`);
-  warmUpSapinsapin(); // download/load the Filipino voice in the background
+  if (ENV.SAPINSAPIN_TTS) warmUpSapinsapin(); // download/load the SapinSapin voice in the background
   void warmUpLocalModel().then(() => scheduleEmbedding()); // preload chat model, then backfill vectors for any approved entries that lack one
 });
 

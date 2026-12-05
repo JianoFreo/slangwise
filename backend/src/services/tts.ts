@@ -5,7 +5,7 @@ import { sapinsapinSpeak } from "./sapinsapinTts.js";
 const MMS: Record<string, string> = { "tl-taglish": "tgl", "tl-casual": "tgl", "fil-formal": "tgl", ceb: "ceb", ilo: "ilo", hil: "hil", pam: "pam", war: "war", bik: "bik" };
 const cache = new Map<string, { type: string; data: Buffer }>();
 
-/** ElevenLabs (if key) -> SapinSapin (server) -> local MMS service -> null (frontend falls back to the browser voice). */
+/** ElevenLabs (if key) -> local MMS service -> SapinSapin (only if SAPINSAPIN_TTS=1) -> null (frontend falls back to the browser voice). */
 export async function synthesize(text: string, languageCode: string): Promise<{ type: string; data: Buffer } | null> {
   const key = `${languageCode}|${text}`;
   const hit = cache.get(key);
@@ -23,17 +23,19 @@ export async function synthesize(text: string, languageCode: string): Promise<{ 
     } catch (e) { console.warn("ElevenLabs TTS error", e); }
   }
   if (!out) {
-    // SapinSapin Filipino voice (free, open-source, runs on this server)
-    try { out = { type: "audio/wav", data: await sapinsapinSpeak(text) }; } catch (e) { console.warn("SapinSapin TTS failed", e); }
-  }
-  if (!out) {
+    // Meta MMS-TTS voices (native speakers), served by tts/server.py
     try {
       const r = await fetch(`${ENV.TTS_URL}/tts`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(30_000),
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(60_000),
         body: JSON.stringify({ text, lang: MMS[languageCode] ?? "tgl" }),
       });
       if (r.ok) out = { type: "audio/wav", data: Buffer.from(await r.arrayBuffer()) };
-    } catch { /* local TTS service not running */ }
+      else console.warn("Local TTS service failed", r.status);
+    } catch { console.warn(`Local TTS service not reachable at ${ENV.TTS_URL} (run: npm run dev:tts)`); }
+  }
+  if (!out && ENV.SAPINSAPIN_TTS) {
+    // SapinSapin's ONNX export currently outputs a flat drone instead of speech: opt-in only until it's fixed upstream
+    try { out = { type: "audio/wav", data: await sapinsapinSpeak(text) }; } catch (e) { console.warn("SapinSapin TTS failed", e); }
   }
   if (out) {
     if (cache.size > 300) cache.delete(cache.keys().next().value!);
