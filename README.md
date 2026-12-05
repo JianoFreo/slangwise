@@ -67,7 +67,7 @@ The app is built around one idea: **sounding natural ("tunog tao", literally "so
 4. **Final chat and certificate.** Each course ends with a "boss" conversation. The learner must reply a minimum number of times and reach the pass mark, scored from the AI's overall judgment plus their per-message scores. Passing awards a shareable certificate.
 5. **Translator Studio.** Type any sentence and get it in four styles: **Textbook, Casual, Texting and Gen Z**. It can also check whether your own message sounds machine-written. Answers are grounded in the phrase dataset through hybrid search (trigram similarity plus vector embeddings), so they follow real usage instead of guessing.
 6. **"Tama ba?" voting.** Learners see two ways to say the same thing and vote on which sounds more natural. Votes are weighted: contributors and admins count more than learners. The results feed back into the dataset.
-7. **Text-to-speech.** Phrases, lessons and chat replies can be played aloud. The voice comes from ElevenLabs when configured, then a local SapinSapin Tagalog/Taglish model, and finally the browser's own voice as a fallback.
+7. **Text-to-speech.** Phrases, lessons and chat replies can be played aloud. The voice comes from ElevenLabs when configured, then [SapinSapin](https://www.sapinsapin.ai/), a Filipino AI voice model for natural Tagalog and Taglish speech ([model on Hugging Face](https://huggingface.co/sapinsapin/speecht5_tts-fsc-ONNX)), and finally the browser's own voice as a fallback.
 
 ### Data Studio (contributors and admins)
 
@@ -131,7 +131,7 @@ The AI is only as good as its examples, so Slangwise includes a full tool for ma
 | Tool | Used for |
 |---|---|
 | **ElevenLabs** | Hosted natural voice (optional) |
-| **SapinSapin SpeechT5** on **ONNX Runtime** | Local Tagalog/Taglish voice (optional) |
+| **[SapinSapin](https://www.sapinsapin.ai/)** SpeechT5 ([`sapinsapin/speecht5_tts-fsc-ONNX`](https://huggingface.co/sapinsapin/speecht5_tts-fsc-ONNX)) on **ONNX Runtime** | Local Tagalog/Taglish voice (optional) |
 | **Web Speech API** | Browser voice fallback |
 
 ### Hosting
