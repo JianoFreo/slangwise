@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:init": "tsx src/scripts/initDb.ts",
     "admin:create": "tsx src/scripts/createAdmin.ts",
-    "db:embed": "tsx src/scripts/embedDataset.ts"
+    "db:embed": "tsx src/scripts/embedDataset.ts",
+    "seed:demo": "tsx src/scripts/seedDemoUser.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
