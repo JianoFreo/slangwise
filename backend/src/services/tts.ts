@@ -1,10 +1,11 @@
 import { ENV } from "../config/env.js";
+import { sapinsapinSpeak } from "./sapinsapinTts.js";
 
 /** Dataset language -> MMS voice. Taglish/Tagalog use the Tagalog voice (English words get a natural Filipino accent). */
 const MMS: Record<string, string> = { "tl-taglish": "tgl", "tl-casual": "tgl", "fil-formal": "tgl", ceb: "ceb", ilo: "ilo", hil: "hil", pam: "pam", war: "war", bik: "bik" };
 const cache = new Map<string, { type: string; data: Buffer }>();
 
-/** ElevenLabs (if key) -> local MMS service -> null (frontend falls back to the browser voice). */
+/** ElevenLabs (if key) -> SapinSapin (server) -> local MMS service -> null (frontend falls back to the browser voice). */
 export async function synthesize(text: string, languageCode: string): Promise<{ type: string; data: Buffer } | null> {
   const key = `${languageCode}|${text}`;
   const hit = cache.get(key);
@@ -20,6 +21,10 @@ export async function synthesize(text: string, languageCode: string): Promise<{ 
       if (r.ok) out = { type: "audio/mpeg", data: Buffer.from(await r.arrayBuffer()) };
       else console.warn("ElevenLabs TTS failed", r.status);
     } catch (e) { console.warn("ElevenLabs TTS error", e); }
+  }
+  if (!out) {
+    // SapinSapin Filipino voice (free, open-source, runs on this server)
+    try { out = { type: "audio/wav", data: await sapinsapinSpeak(text) }; } catch (e) { console.warn("SapinSapin TTS failed", e); }
   }
   if (!out) {
     try {

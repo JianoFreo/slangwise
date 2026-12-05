@@ -21,17 +21,38 @@ export async function translate(userId: string, i: {
   );
   const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: i.register, spellingStyle: i.spelling_style, examples: formatEntries(entries) });
   const who = i.talking_to ? TALKING_TO[i.talking_to] ?? i.talking_to : "talking to a friend";
-  const out = await callClaude({
+  const tagalog = i.target_language.startsWith("tl");
+  const rules = `Rules: the translation MUST be in ${lang.name}, never the source sentence copied back or lightly respelled. Keep the exact meaning (same tense, who, where, when).${tagalog
+    ? " Use Tagalog grammar, verbs, pronouns and particles (hindi/di, ako/ko, ka/mo, siya, tayo, na, pa, lang, naman, ba, yung, sa, dun). English is allowed only for nouns and tech words, and in Taglish for some verbs (mag-/i-/na- + English)."
+    : ""}`;
+  const ask = (extra = "") => callClaude({
     feature: "translate", userId, system, json: TranslateOut, maxTokens: 2000,
     messages: [{
       role: "user",
-      content: `Translate this (${i.source_lang === "auto" ? "detect the source language" : `source: ${i.source_lang}`}) into ${lang.name}, ${who}.
+      content: `${rules}${extra}
+Translate this (${i.source_lang === "auto" ? "detect the source language" : `source: ${i.source_lang}`}) into ${lang.name}, ${who}.
 Register: ${i.register}. Spelling style: ${i.spelling_style}${i.include_dated ? " (dated slang is allowed)" : " (avoid dated slang)"}.
 ${wrapUser(i.text)}
 Return JSON: {"translation": string, "alternatives": [up to 3 other natural ways in the same style], "notes": [2-4 short notes on why these particles/words/spellings were chosen; cite entry ids like DS-000012 when an approved example guided you]}`,
     }],
   });
+  let out = await ask();
+  // small local models sometimes echo the English back: retry once with the mistake spelled out
+  if (i.source_lang !== i.target_language && notTranslated(i.text, out.translation, tagalog)) {
+    out = await ask(`
+Your previous answer "${out.translation}" was not in ${lang.name}. Translate it properly this time.`);
+  }
   return { ...out, model: ENV.AI_MODEL, examples_used: entries.map((e) => e.entry_id) };
+}
+
+const TAGALOG_WORDS = /b(hindi|di|ako|ko|ka|mo|ikaw|siya|sya|tayo|kami|kayo|sila|na|pa|lang|naman|ba|yung|ang|ng|sa|dun|doon|dito|bukas|mamaya|ngayon|kasi|talaga|po|ano|pano|paano|wala|meron|may|gusto|tara|sige|oo)b/i;
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+
+/** True when the output is just the input again, or (for Tagalog targets) has no Tagalog words at all. */
+function notTranslated(input: string, output: string, tagalog: boolean) {
+  const a = squash(input), b = squash(output);
+  if (a && (a === b || (b.length > 0 && a.length > 0 && (a.includes(b) || b.includes(a)) && Math.abs(a.length - b.length) < 6))) return true;
+  return tagalog && !TAGALOG_WORDS.test(output);
 }
 
 export const LaughOut = z.object({ laugh: z.string().min(1).max(80), meaning: z.string().min(1) });
