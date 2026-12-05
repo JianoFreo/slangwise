@@ -35,7 +35,8 @@ Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-sp
   </tr>
   <tr>
     <td width="50%"><img src="https://github.com/user-attachments/assets/ccd9d525-9c9f-47c7-8aee-671d146071b8" alt="Slangwise screenshot 4"></td>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/0fa22158-178a-4e77-9097-9befe895f638" alt="Slangwise screenshot 5"></td>
+    <td width="50%"><img width="1512" height="722" alt="image" src="https://github.com/user-attachments/assets/85ba6169-91a9-4dee-90d2-c58df4e88ffa" />
+</td>
   </tr>
 </table>
 
