@@ -45,7 +45,7 @@ Your previous answer "${out.translation}" was not in ${lang.name}. Translate it 
   return { ...out, model: ENV.AI_MODEL, examples_used: entries.map((e) => e.entry_id) };
 }
 
-const TAGALOG_WORDS = /b(hindi|di|ako|ko|ka|mo|ikaw|siya|sya|tayo|kami|kayo|sila|na|pa|lang|naman|ba|yung|ang|ng|sa|dun|doon|dito|bukas|mamaya|ngayon|kasi|talaga|po|ano|pano|paano|wala|meron|may|gusto|tara|sige|oo)b/i;
+const TAGALOG_WORDS = /\b(hindi|di|ako|ko|ka|mo|ikaw|siya|sya|tayo|kami|kayo|sila|na|pa|lang|naman|ba|yung|ang|ng|sa|dun|doon|dito|bukas|mamaya|ngayon|kasi|talaga|po|ano|pano|paano|wala|meron|may|gusto|tara|sige|oo)\b/i;
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
 /** True when the output is just the input again, or (for Tagalog targets) has no Tagalog words at all. */
