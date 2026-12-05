@@ -1,6 +1,12 @@
 # Slangwise
 
 **Learn how Filipinos actually talk and text.** Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-speech.
+<img width="1347" height="687" alt="image" src="https://github.com/user-attachments/assets/9c081cb7-b620-4be1-a203-4a756ca96e94" />
+<img width="1507" height="716" alt="image" src="https://github.com/user-attachments/assets/6b50372c-3cc6-4516-bee0-5b9a1b0c6745" />
+<img width="1497" height="642" alt="image" src="https://github.com/user-attachments/assets/b4326083-159d-4905-8d89-9d3e6247b5a4" />
+<img width="1506" height="728" alt="image" src="https://github.com/user-attachments/assets/ccd9d525-9c9f-47c7-8aee-671d146071b8" />
+<img width="1500" height="725" alt="image" src="https://github.com/user-attachments/assets/0fa22158-178a-4e77-9097-9befe895f638" />
+
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
