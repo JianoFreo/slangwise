@@ -54,7 +54,7 @@ async function ollamaCall(opts: CallOptions<z.ZodType | undefined>, messages: An
   const body = JSON.stringify({
     model, stream: false, keep_alive: "30m",
     ...(json ? { format: "json" } : {}),
-    options: { num_predict: Math.min(opts.maxTokens ?? 2000, 2000), temperature: 0.6, num_ctx: 8192 },
+    options: { num_predict: Math.min(opts.maxTokens ?? 700, 700), temperature: 0.5, num_ctx: 4096 },
     messages: [{ role: "system", content: opts.system }, ...messages.map((m) => ({ role: m.role, content: textOf(m.content) }))],
   });
   let lastErr = "";

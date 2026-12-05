@@ -1,3 +1,4 @@
+import { ENV } from "../../config/env.js";
 import { sql } from "../../config/db.js";
 import { queryVector, vectorEnabled } from "./embeddings.js";
 
@@ -58,13 +59,13 @@ export async function retrieveEntries(q: RetrievalQuery): Promise<RetrievedEntry
        AND (slang_status <> 'dated' OR $7::boolean)
      ORDER BY score DESC, entry_id
      LIMIT $8`,
-    [q.query, ws, q.spellingStyle ?? "", q.register ?? "", q.categories ?? [], q.languageCode ?? null, !!q.includeDated, q.limit ?? 24, ...(vec ? [vec] : [])],
+    [q.query, ws, q.spellingStyle ?? "", q.register ?? "", q.categories ?? [], q.languageCode ?? null, !!q.includeDated, ENV.AI_PROVIDER === "ollama" ? Math.min(q.limit ?? 24, 8) : q.limit ?? 24, ...(vec ? [vec] : [])],
   );
   return rows as RetrievedEntry[];
 }
 
 /** Always-on style anchors: a few approved spelling variants in the requested style. */
-export async function styleAnchors(languageCode: string, spellingStyle: string, limit = 8): Promise<RetrievedEntry[]> {
+export async function styleAnchors(languageCode: string, spellingStyle: string, limit = ENV.AI_PROVIDER === "ollama" ? 3 : 8): Promise<RetrievedEntry[]> {
   if (spellingStyle === "standard") return [];
   const rows = await sql`SELECT entry_id, language_code, text, standard_form, meaning_en, register, spelling_style, category, context, slang_status, 0::float AS score
                          FROM dataset_entries WHERE status = 'approved' AND language_code = ${languageCode}

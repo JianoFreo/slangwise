@@ -24,7 +24,7 @@ export async function embed(texts: string[], timeoutMs = 60_000): Promise<number
   try {
     const r = await fetch(`${ENV.OLLAMA_URL}/api/embed`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: ENV.EMBED_MODEL, input: texts, keep_alive: "30m" }),
+      body: JSON.stringify({ model: ENV.EMBED_MODEL, input: texts, keep_alive: "30m", options: { num_gpu: 0 } }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!r.ok) throw new Error(`ollama embed ${r.status}: ${(await r.text()).slice(0, 160)}`);
