@@ -31,17 +31,22 @@ export async function signup(
     await sql`SELECT 1 FROM users WHERE LOWER(username) = LOWER(${body.username}) OR LOWER(email) = LOWER(${body.email})`;
   if (dup)
     return res.status(409).json({ message: "Username or email already taken" });
+  const [lang] =
+    await sql`SELECT 1 FROM languages WHERE language_code = ${body.learning_language} AND status <> 'coming_soon'`;
+  if (!lang)
+    return res.status(400).json({ message: "That language isn't available yet" });
 
   const hash = await bcrypt.hash(body.password, 10);
   // role is always learner here; contributors/admins are promoted by an admin
   const [user] = (await sql.query(
-    `INSERT INTO users (username, email, password_hash, display_name, role)
-     VALUES ($1, $2, $3, $4, 'learner') RETURNING ${SAFE_USER_COLUMNS}`,
+    `INSERT INTO users (username, email, password_hash, display_name, role, learning_language)
+     VALUES ($1, $2, $3, $4, 'learner', $5) RETURNING ${SAFE_USER_COLUMNS}`,
     [
       body.username,
       body.email.toLowerCase(),
       hash,
       body.display_name ?? body.username,
+      body.learning_language,
     ],
   )) as SafeUser[];
   await logActivity(user.user_id, "auth.signup", {

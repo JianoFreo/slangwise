@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { callClaude, AiError } from "./client.js";
 import { retrieveEntries, formatEntries } from "./retrieval.js";
-import { baseSystemPrompt, languageInfo, wrapUser } from "./prompts.js";
+import { baseSystemPrompt, languageInfo, learnerContext, wrapUser } from "./prompts.js";
 
 export const GradeOut = z.object({
   is_correct: z.boolean(),
@@ -17,7 +17,8 @@ export async function aiGradeFreeText(a: {
   try {
     const lang = await languageInfo(a.language_code);
     const entries = await retrieveEntries({ query: `${a.reference ?? ""} ${a.answer}`, languageCode: a.language_code, limit: 14 });
-    const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: "casual", spellingStyle: "casual_chat", examples: formatEntries(entries) });
+    const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: "casual", spellingStyle: "casual_chat", examples: formatEntries(entries) })
+      + await learnerContext(a.user_id);
     return await callClaude({
       feature: "grade", userId: a.user_id, system, json: GradeOut, maxTokens: 1200,
       messages: [{
@@ -27,7 +28,7 @@ Exercise: ${a.prompt}
 ${a.textbook ? `Textbook line: ${a.textbook}\n` : ""}Reference natural answer: ${a.reference ?? "(none)"}
 Learner answer: ${wrapUser(a.answer)}
 Mark is_correct=true if the meaning is right AND it sounds like something a real person would say in this situation (spelling variations and other natural phrasings are fine; it does not need to match the reference).
-tunog_tao_score: 0-100 naturalness. feedback: 1-2 friendly sentences in light Taglish + English: what worked, and a more natural version if needed.
+tunog_tao_score: 0-100 naturalness. feedback: 1-2 friendly sentences (in the explanation language from the learner profile): what worked, and a more natural version if needed.
 Return JSON: {"is_correct": bool, "tunog_tao_score": int, "feedback": string}`,
       }],
     });

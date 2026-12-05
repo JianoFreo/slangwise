@@ -10,11 +10,12 @@ import { StartChatSchema, ChatMessageSchema, type SendChatMessage, type FinishCh
 const PUBLIC_PERSONA = `json_build_object('persona_id', p.persona_id, 'name', p.name, 'language_code', p.language_code, 'register', p.register,
   'spelling_style', p.spelling_style, 'scenario', p.scenario, 'opening_line', p.opening_line, 'avatar_emoji', p.avatar_emoji, 'status', p.status)`;
 
-export async function listPersonas(_req: Request, res: Response) {
+export async function listPersonas(req: Request, res: Response) {
   const personas = await sql`SELECT p.persona_id, p.name, p.language_code, p.register, p.spelling_style, p.scenario, p.opening_line, p.avatar_emoji,
                                l.name AS language_name
                              FROM personas p JOIN languages l USING (language_code)
-                             WHERE p.status = 'active' AND l.status <> 'coming_soon' ORDER BY p.name`;
+                             WHERE p.status = 'active' AND l.status <> 'coming_soon'
+                             ORDER BY (p.language_code = (SELECT learning_language FROM users WHERE user_id = ${req.user!.user_id})) DESC NULLS LAST, p.name`;
   res.json({ personas });
 }
 

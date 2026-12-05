@@ -1,13 +1,63 @@
+import { useState } from "react";
 import { Link } from "react-router";
+import { api, errMsg } from "../../../lib/axios";
+import { useApi } from "../../../lib/useApi";
+import { updateStoredUser } from "../../../lib/session";
+import type { Language, LearningGoal } from "../../../interface";
 import { Award, BookCheck, ChevronRight, Flame, GraduationCap, Lock, MessageCircle, Sparkles } from "lucide-react";
-import { Card, CountUp, Empty, Loading, ProgressBar, cx } from "../../../components/ui";
+import { Card, CountUp, Empty, Field, Loading, ProgressBar, Select, cx, toast } from "../../../components/ui";
 import { Avatar } from "../../../components/CourseCover";
 import { useLearner } from "../Learner";
 
 const LEVELS = ["Turista", "Balikbayan", "Kapitbahay", "Barkada", "Pinoy na Pinoy"];
 
+const GOALS: { value: LearningGoal; label: string }[] = [
+  { value: "family", label: "Talking with family" }, { value: "partner", label: "Talking with my partner" },
+  { value: "travel", label: "Travel" }, { value: "work", label: "Work" },
+  { value: "roots", label: "Reconnecting with my roots" }, { value: "fun", label: "Just for fun" },
+];
+
+/** What the learner studies and why: courses, chats and AI coaching all adapt to these. */
+function LearningPreferences({ value, goal, onSaved }: { value: string | null; goal: LearningGoal | null; onSaved: () => void }) {
+  const langs = useApi<{ languages: Language[] }>("/api/public/languages");
+  const [saving, setSaving] = useState(false);
+  const open = (langs.data?.languages ?? []).filter((l) => l.status !== "coming_soon");
+  async function save(patch: { learning_language?: string; learning_goal?: LearningGoal }, message: string) {
+    setSaving(true);
+    try {
+      const { data } = await api.patch("/api/learner/profile", patch);
+      updateStoredUser(data.user);
+      onSaved();
+      toast.success(message);
+    } catch (e) { toast.error(errMsg(e)); }
+    finally { setSaving(false); }
+  }
+  return (
+    <Card className="grid gap-4 p-6 sm:grid-cols-2">
+      <Field label="Language you're learning" hint="Courses, chats and voting show this language first.">
+        <Select value={value ?? ""} disabled={saving || langs.loading} onChange={(e) => {
+          const code = e.target.value;
+          if (code && code !== value) save({ learning_language: code }, `Now learning ${open.find((l) => l.language_code === code)?.name ?? code}`);
+        }}>
+          {!value && <option value="">Choose a language</option>}
+          {open.map((l) => <option key={l.language_code} value={l.language_code}>{l.name}{l.region ? ` (${l.region})` : ""}</option>)}
+        </Select>
+      </Field>
+      <Field label="Why you're learning" hint="Feedback and examples are tuned to this.">
+        <Select value={goal ?? ""} disabled={saving} onChange={(e) => {
+          const g = e.target.value as LearningGoal;
+          if (g && g !== goal) save({ learning_goal: g }, "Learning goal updated");
+        }}>
+          {!goal && <option value="">Choose a goal</option>}
+          {GOALS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+        </Select>
+      </Field>
+    </Card>
+  );
+}
+
 export default function ProfilePage() {
-  const { profile } = useLearner();
+  const { profile, refreshProfile } = useLearner();
   if (!profile) return <Loading />;
   const { user, level, badges, certificates, stats } = profile;
   const name = user.display_name ?? user.username;
@@ -28,6 +78,8 @@ export default function ProfilePage() {
           <p className="text-stone-500">@{user.username}</p>
         </div>
       </div>
+
+      <LearningPreferences value={user.learning_language ?? null} goal={user.learning_goal ?? null} onSaved={refreshProfile} />
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card className="p-6">

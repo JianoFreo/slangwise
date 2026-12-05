@@ -4,10 +4,12 @@ import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
 import type { DetectResult, Language, LaughResult, NormalizeResult, Register, SpellingStyle, TranslateResult } from "../../../interface";
 import { REGISTERS, SPELLING_STYLES } from "../../../interface";
-import { Button, Card, CountUp, Dial, ErrorNote, Field, PageTitle, Pill, Select, Tabs, Textarea, cx, Input, toast } from "../../../components/ui";
+import { Button, Card, CountUp, Dial, ErrorNote, Field, PageTitle, Pill, Select, Tabs, Textarea, cx, Input, Loading, toast } from "../../../components/ui";
 import Mascot from "../../../components/Mascot";
 import { Bot, Check, Copy, Laugh, Languages, ScanSearch, SearchCode, Sparkles, UserRound } from "lucide-react";
 import SuggestButton from "../components/Lesson/SuggestButton";
+import { currentUser } from "../../../lib/session";
+import { useLearner } from "../Learner";
 
 type Tab = "translate" | "detect" | "normalize" | "laugh";
 const TALKING_TO = [
@@ -44,10 +46,17 @@ function Thinking({ children }: { children: ReactNode }) {
   );
 }
 
+/** The learner's chosen language when it's open, else Taglish. */
+function useLearningLanguage(languages: Language[]) {
+  const code = useLearner().profile?.user.learning_language ?? currentUser()?.learning_language;
+  const open = languages.find((l) => l.language_code === code && l.status !== "coming_soon");
+  return open ? open.language_code : "tl-taglish";
+}
+
 function TranslateTab({ languages }: { languages: Language[] }) {
   const [text, setText] = useState("");
   const [source, setSource] = useState("auto");
-  const [target, setTarget] = useState("tl-taglish");
+  const [target, setTarget] = useState(useLearningLanguage(languages));
   const [register, setRegister] = useState<Register>("taglish");
   const [spelling, setSpelling] = useState<SpellingStyle>("casual_chat");
   const [talkingTo, setTalkingTo] = useState<string>("barkada");
@@ -120,7 +129,7 @@ function highlight(text: string, spans: DetectResult["stiff_spans"]) {
 
 function DetectTab({ languages }: { languages: Language[] }) {
   const [text, setText] = useState("");
-  const [lang, setLang] = useState("tl-taglish");
+  const [lang, setLang] = useState(useLearningLanguage(languages));
   const d = useAi<DetectResult>();
   const [checked, setChecked] = useState("");
   const score = d.data?.score ?? 0;
@@ -235,12 +244,13 @@ export default function StudioPage() {
         { value: "translate", label: <><Languages aria-hidden />Translate</> }, { value: "detect", label: <><ScanSearch aria-hidden />Human check</> },
         { value: "normalize", label: <><SearchCode aria-hidden />Decoder</> }, { value: "laugh", label: <><Laugh aria-hidden />Laughs</> },
       ]} />
-      <div key={tab} className="animate-fade-up">
+      {/* wait for languages so the tabs start on the learner's own language */}
+      {langs.loading ? <Loading /> : <div key={tab} className="animate-fade-up">
       {tab === "translate" && <TranslateTab languages={languages} />}
       {tab === "detect" && <DetectTab languages={languages} />}
       {tab === "normalize" && <NormalizeTab />}
       {tab === "laugh" && <LaughTab />}
-      </div>
+      </div>}
     </div>
   );
 }

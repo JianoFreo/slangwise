@@ -18,7 +18,8 @@ export async function nextPair(req: Request, res: Response) {
     FROM vote_pairs vp JOIN languages l USING (language_code)
     WHERE vp.status = 'open' AND l.status <> 'coming_soon' AND (${lang}::text IS NULL OR vp.language_code = ${lang})
       AND NOT EXISTS (SELECT 1 FROM votes v WHERE v.pair_id = vp.pair_id AND v.user_id = ${uid})
-    ORDER BY random() LIMIT 1`;
+    -- the language being learned comes first; other languages only once those run out
+    ORDER BY (vp.language_code = (SELECT learning_language FROM users WHERE user_id = ${uid})) DESC NULLS LAST, random() LIMIT 1`;
   const [{ n }] =
     await sql`SELECT count(*)::int AS n FROM votes WHERE user_id = ${uid}`;
   // never reveal which option is the textbook one: sources stay server-side

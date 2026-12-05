@@ -32,6 +32,36 @@ export async function languageInfo(code: string) {
   return regionCache.get(code)!;
 }
 
+/** How coaching should adapt to why the learner is learning (users.learning_goal). */
+export const GOAL_GUIDE: Record<string, string> = {
+  family: "Learning to talk with family. Favor warm, respectful phrasing (po/opo with elders), family situations and terms of endearment.",
+  partner: "Learning to talk with a partner and their circle. Favor affectionate, casual, everyday couple talk and meeting-the-family moments.",
+  travel: "Learning for travel. Favor short, practical, high-frequency phrases (directions, food, prices, transport) that work right away.",
+  work: "Learning for work. Favor polite, professional Taglish as it is really used in offices and with clients; flag anything too slangy for work.",
+  roots: "Heritage learner reconnecting with their roots: may understand more than they speak. Add brief cultural context and explain why a phrasing feels natural.",
+  fun: "Learning for fun. Keep it playful; current slang and humor are welcome where they fit.",
+};
+
+/**
+ * Learner profile block appended to tutor and grading prompts so feedback adapts to the learner:
+ * their goal, the language they are learning, and the language explanations should be written in.
+ */
+export async function learnerContext(userId: string) {
+  const [u] = await sql`SELECT u.learning_goal, u.home_language, l.name AS learning_name
+                        FROM users u LEFT JOIN languages l ON l.language_code = u.learning_language
+                        WHERE u.user_id = ${userId}`;
+  if (!u) return "";
+  const lines = [
+    u.learning_name && `- Learning: ${u.learning_name}`,
+    u.learning_goal && GOAL_GUIDE[u.learning_goal] && `- Goal: ${GOAL_GUIDE[u.learning_goal]}`,
+    `- Write coaching notes and explanations in ${u.home_language || "simple English"}; keep examples in the target language.`,
+  ].filter(Boolean);
+  return `
+
+## About this learner (adapt your coaching to them)
+${lines.join("\n")}`;
+}
+
 /** The base system prompt shared by every feature. */
 export function baseSystemPrompt(opts: { region: string; languageName: string; register?: string; spellingStyle?: string; examples: string }) {
   const register = opts.register ?? "casual";

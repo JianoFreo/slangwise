@@ -43,10 +43,11 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void }) {
+function Onboarding({ courses, onDone, initialLang }: { courses: Course[]; onDone: () => void; initialLang: string | null }) {
   const { go } = useLearner();
   const langs = useApi<{ languages: Language[] }>("/api/public/languages");
-  const [lang, setLang] = useState<string | null>(null);
+  const [lang, setLang] = useState<string | null>(initialLang);
+  const askLang = !initialLang; // already chosen at sign-up
   const [goal, setGoal] = useState<LearningGoal | null>(null);
   const [mode, setMode] = useState<"course" | "path" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,10 +73,10 @@ function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void
         <Mascot size={80} mood="happy" />
         <div>
           <h1 className="font-display text-3xl font-bold sm:text-4xl">Welcome to Slangwise</h1>
-          <p className="mt-1 text-stone-500">Three quick questions and we'll find your first lesson.</p>
+          <p className="mt-1 text-stone-500">{askLang ? "Three" : "Two"} quick questions and we'll find your first lesson.</p>
         </div>
       </div>
-      <Step n={1} title="What language are you learning?">
+      {askLang && <Step n={1} title="What language are you learning?">
         <div className="grid gap-3 sm:grid-cols-2">
           {(langs.data?.languages ?? []).map((l) => {
             const soon = l.status === "coming_soon";
@@ -88,8 +89,8 @@ function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void
             );
           })}
         </div>
-      </Step>
-      {lang && <Step n={2} title="Why are you learning?">
+      </Step>}
+      {lang && <Step n={askLang ? 2 : 1} title="Why are you learning?">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {GOALS.map((g) => (
             <button key={g.value} onClick={() => setGoal(g.value)} aria-pressed={goal === g.value} className={cx(choice(goal === g.value), "items-center gap-3 p-4 font-medium")}>
@@ -100,7 +101,7 @@ function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void
         </div>
       </Step>}
       {lang && goal && (
-        <Step n={3} title="How do you want to learn?">
+        <Step n={askLang ? 3 : 2} title="How do you want to learn?">
           <div className="grid gap-3 sm:grid-cols-2">
             {([["course", <Target key="t" />, "One focused course", "Short and practical: handle one situation well."], ["path", <Route key="r" />, "A full path", "A guided sequence of courses, start to finish."]] as const).map(([v, icon, t, d]) => (
               <button key={v} onClick={() => setMode(v)} aria-pressed={mode === v} className={cx(choice(mode === v), "items-start gap-3 p-5")}>
@@ -112,7 +113,7 @@ function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void
         </Step>
       )}
       {recs.length > 0 && (
-        <Step n={4} title="Pick your first course">
+        <Step n={askLang ? 4 : 3} title="Pick your first course">
           <div className="stagger grid gap-4 sm:grid-cols-2">{recs.map((c) => <CourseCard key={c.course_id} course={c} onOpen={() => finish(c.course_id)} />)}</div>
         </Step>
       )}
@@ -133,7 +134,7 @@ export default function HomePage() {
   const enr = useApi<{ enrollments: Enrollment[] }>("/api/learner/enrollments");
   if (!profile || catalog.loading || enr.loading) return <Loading />;
   if (catalog.error) return <ErrorNote message={catalog.error} onRetry={catalog.reload} />;
-  if (!profile.user.onboarded) return <Onboarding courses={catalog.data?.courses ?? []} onDone={refreshProfile} />;
+  if (!profile.user.onboarded) return <Onboarding courses={catalog.data?.courses ?? []} onDone={refreshProfile} initialLang={profile.user.learning_language ?? null} />;
 
   const active = (enr.data?.enrollments ?? []).filter((e) => e.status === "active" && e.lesson_count > 0);
   const [lead, ...rest] = active;

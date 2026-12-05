@@ -9,11 +9,13 @@ import { useLearner } from "../Learner";
 
 
 export default function CatalogPage() {
-  const { go } = useLearner();
+  const { go, profile } = useLearner();
+  const mine = profile?.user.learning_language ?? null;
   const { data, error, loading, reload } = useApi<{ courses: Course[]; languages: Language[] }>("/api/learner/courses");
   const [filter, setFilter] = useState<"all" | "mine">("all");
   const [q, setQ] = useState("");
-  const languages = data?.languages ?? [];
+  // the language being learned is listed first; the rest follow as "also available"
+  const languages = [...(data?.languages ?? [])].sort((a, b) => Number(b.language_code === mine) - Number(a.language_code === mine));
   const courses = useMemo(() => (data?.courses ?? []).filter((c) => (filter === "all" || c.enrolled) && (!q || `${c.title} ${c.description ?? ""}`.toLowerCase().includes(q.toLowerCase()))), [data, filter, q]);
   if (loading) return <Loading />;
   if (error) return <ErrorNote message={error} onRetry={reload} />;
@@ -38,6 +40,7 @@ export default function CatalogPage() {
           <section key={lang.language_code} className="space-y-4 pt-2">
             <div className="flex flex-wrap items-baseline gap-2">
               <h2 className="font-display text-2xl font-bold">{lang.name}</h2>
+              {lang.language_code === mine && <Pill tone="brand">You're learning this</Pill>}
               {lang.status === "coming_soon" && <Pill tone="amber">Coming soon</Pill>}
               {lang.status === "beta" && <Pill tone="amber">Beta</Pill>}
               <span className="text-sm text-stone-500">{lang.region}</span>

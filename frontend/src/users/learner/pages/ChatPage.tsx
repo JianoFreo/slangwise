@@ -12,7 +12,7 @@ type PersonaRow = Persona & { language_name: string };
 type SessionRow = Pick<ChatSession, "session_id" | "status" | "final_score" | "lesson_id" | "persona"> & { user_turns: number; updated_at: string };
 
 export default function ChatPage({ sessionId }: { sessionId: string | null }) {
-  const { go, refreshProfile } = useLearner();
+  const { go, refreshProfile, profile } = useLearner();
   const personas = useApi<{ personas: PersonaRow[] }>(sessionId ? null : "/api/learner/personas");
   const sessions = useApi<{ sessions: SessionRow[] }>(sessionId ? null : "/api/learner/chat/sessions");
   const [busy, setBusy] = useState<string | null>(null);
@@ -30,12 +30,23 @@ export default function ChatPage({ sessionId }: { sessionId: string | null }) {
     return <ChatSessionView sessionId={sessionId} onStart={start} onDone={refreshProfile} error={error} />;
   }
   if (personas.loading || sessions.loading) return <Loading />;
+  // characters who speak the language being learned come first
+  const all = personas.data?.personas ?? [];
+  const mine = profile?.user.learning_language;
+  const own = all.filter((p) => p.language_code === mine);
+  const personaGroups = [
+    { title: own.length ? `In ${own[0].language_name}` : "Characters", list: own.length ? own : all },
+    { title: "Other languages", list: own.length ? all.filter((p) => p.language_code !== mine) : [] },
+  ];
   return (
     <div className="space-y-6">
       <PageTitle title="Chat practice" subtitle="Practice real conversations. Every reply gets a score and tips." />
       <ErrorNote message={personas.error ?? sessions.error ?? error} />
-      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {(personas.data?.personas ?? []).map((p) => (
+      {personaGroups.map((g) => g.list.length > 0 && (
+        <section key={g.title} className="space-y-3">
+          {personaGroups[1].list.length > 0 && <h2 className="font-display text-xl font-bold">{g.title}</h2>}
+          <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {g.list.map((p) => (
           <Card key={p.persona_id} className="group flex flex-col gap-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
             <div className="flex items-center gap-3">
               <Avatar name={p.name} size={48} className="transition-transform group-hover:scale-105" />
@@ -45,8 +56,10 @@ export default function ChatPage({ sessionId }: { sessionId: string | null }) {
             {p.opening_line && <p className="rounded-2xl rounded-bl-md bg-stone-100 px-3.5 py-2 text-sm text-stone-700">{p.opening_line}</p>}
             <Button className="mt-auto" variant="secondary" loading={busy === p.persona_id} onClick={() => start({ persona_id: p.persona_id })}><MessageCircle aria-hidden />Chat with {p.name.split(" ")[0]}</Button>
           </Card>
-        ))}
-      </div>
+            ))}
+          </div>
+        </section>
+      ))}
       {(sessions.data?.sessions.length ?? 0) > 0 && (
         <section>
           <h2 className="mb-3 font-display text-xl font-bold">Recent chats</h2>

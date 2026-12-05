@@ -2,14 +2,20 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, errMsg } from "../lib/axios";
 import { homeFor, saveSession } from "../lib/session";
-import type { AuthResponse } from "../interface";
-import { Eye, EyeOff } from "lucide-react";
-import { Button, cx, ErrorNote, Field, Input } from "../components/ui";
+import type { AuthResponse, Language } from "../interface";
+import { useApi } from "../lib/useApi";
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
+import { Button, cx, ErrorNote, Field, Input, Loading } from "../components/ui";
 import Mascot, { Logo } from "../components/Mascot";
 
 export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const nav = useNavigate();
   const [form, setForm] = useState({ username: "", email: "", password: "", display_name: "" });
+  // sign-up asks what you're learning first, then the account details
+  const [lang, setLang] = useState<string | null>(null);
+  const [step, setStep] = useState<"language" | "account">("language");
+  const langs = useApi<{ languages: Language[] }>(mode === "signup" ? "/api/public/languages" : null);
+  const langName = langs.data?.languages.find((l) => l.language_code === lang)?.name;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -25,7 +31,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
     try {
       const body = mode === "login"
         ? { username: form.username, password: form.password }
-        : { username: form.username, email: form.email, password: form.password, display_name: form.display_name || undefined };
+        : { username: form.username, email: form.email, password: form.password, display_name: form.display_name || undefined, learning_language: lang };
       const { data } = await api.post<AuthResponse>(`/api/auth/${mode}`, body);
       saveSession(data.token, data.user, data.role);
       nav(homeFor(data.role), { replace: true });
@@ -42,6 +48,42 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
       <div className="flex flex-col px-4 py-6 sm:px-8">
         <Link to="/" className="self-start rounded-lg"><Logo small /></Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+          {mode === "signup" && step === "language" ? (
+            <div key="language">
+              <p className="animate-fade-up text-sm font-medium text-stone-500">Step 1 of 2</p>
+              <h1 className="mt-1 animate-fade-up font-display text-3xl font-bold">What language are you learning?</h1>
+              <p className="mt-2 animate-fade-up text-stone-500">You can change this later on your profile.</p>
+              <div className="mt-8 space-y-3" role="radiogroup" aria-label="Language to learn">
+                {langs.loading && <Loading rows={2} />}
+                <ErrorNote message={langs.error} onRetry={langs.reload} />
+                {(langs.data?.languages ?? []).map((l) => {
+                  const soon = l.status === "coming_soon";
+                  const on = lang === l.language_code;
+                  return (
+                    <button key={l.language_code} type="button" role="radio" aria-checked={on} disabled={soon} onClick={() => setLang(l.language_code)}
+                      className={cx("flex w-full items-center gap-3 rounded-2xl border bg-white p-4 text-left transition duration-200 active:scale-[0.98]",
+                        on ? "border-brand-500 ring-4 ring-brand-500/15" : "border-stone-200 hover:border-stone-300 hover:shadow-lift",
+                        soon && "cursor-not-allowed opacity-50 hover:shadow-none active:scale-100")}>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{l.name}{soon && <span className="ml-2 text-xs font-medium text-stone-500">coming soon</span>}</span>
+                        {l.region && <span className="block text-sm text-stone-500">{l.region}</span>}
+                      </span>
+                      <span aria-hidden className={cx("grid size-6 shrink-0 place-items-center rounded-full border transition", on ? "border-brand-600 bg-brand-600 text-white" : "border-stone-300")}>
+                        {on && <Check className="size-4" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <Button size="lg" className="mt-6 w-full" disabled={!lang} onClick={() => setStep("account")}>Continue<ArrowRight aria-hidden /></Button>
+            </div>
+          ) : (<>
+          {mode === "signup" && (
+            <button type="button" onClick={() => setStep("language")} className="mb-6 inline-flex w-fit items-center gap-1.5 rounded-lg text-sm font-medium text-stone-500 hover:text-ink">
+              <ArrowLeft className="size-4" aria-hidden />Learning {langName ?? "a language"} · change
+            </button>
+          )}
+          {mode === "signup" && <p className="animate-fade-up text-sm font-medium text-stone-500">Step 2 of 2</p>}
           <h1 className="animate-fade-up font-display text-3xl font-bold">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
           <p className="mt-2 animate-fade-up text-stone-500">{mode === "login" ? "Log in to keep your streak going." : "Free forever. Your first lesson takes 5 minutes."}</p>
           <form key={shakeKey} onSubmit={submit} className={cx("mt-8 space-y-4", shakeKey > 0 && "animate-shake")} noValidate={false}>
@@ -70,6 +112,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
             <ErrorNote message={error} />
             <Button type="submit" size="lg" className="w-full" loading={loading}>{mode === "login" ? "Log in" : "Create account"}</Button>
           </form>
+          </>)}
           <p className="mt-6 text-center text-sm text-stone-500">
             {mode === "login" ? <>No account yet? <Link className="font-semibold text-brand-700 hover:underline" to="/signup">Sign up</Link></>
               : <>Already have an account? <Link className="font-semibold text-brand-700 hover:underline" to="/login">Log in</Link></>}

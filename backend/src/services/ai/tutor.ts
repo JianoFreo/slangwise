@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { callClaude } from "./client.js";
 import { retrieveEntries, styleAnchors, mergeEntries, formatEntries } from "./retrieval.js";
-import { baseSystemPrompt, languageInfo, wrapUser } from "./prompts.js";
+import { baseSystemPrompt, languageInfo, learnerContext, wrapUser } from "./prompts.js";
 
 export interface PersonaRow {
   persona_id: string; name: string; language_code: string; register: string; spelling_style: string;
@@ -18,7 +18,7 @@ export const TutorOut = z.object({
 });
 export type TutorOut = z.infer<typeof TutorOut>;
 
-async function personaSystem(p: PersonaRow, query: string) {
+async function personaSystem(p: PersonaRow, query: string, userId: string) {
   const lang = await languageInfo(p.language_code);
   const entries = mergeEntries(
     await retrieveEntries({ query, languageCode: p.language_code, register: p.register, spellingStyle: p.spelling_style, limit: 18 }),
@@ -32,7 +32,7 @@ Scenario: ${p.scenario}
 Stay in character in "reply". Keep replies short like real chat (1-3 short messages). Never switch to formal textbook language.
 
 ## Your second job: silent coach
-Separately from the reply, rate ONLY the learner's latest message for how natural it sounds in this situation (Tunog Tao score 0-100, 100 = sounds like a native speaker in this exact chat). Be encouraging but honest.`;
+Separately from the reply, rate ONLY the learner's latest message for how natural it sounds in this situation (Tunog Tao score 0-100, 100 = sounds like a native speaker in this exact chat). Be encouraging but honest.${await learnerContext(userId)}`;
 }
 
 const transcript = (p: PersonaRow, turns: Turn[]) =>
@@ -40,7 +40,7 @@ const transcript = (p: PersonaRow, turns: Turn[]) =>
 
 /** Persona reply + per-message coaching in one call. */
 export async function personaTurn(userId: string, p: PersonaRow, history: Turn[], userText: string): Promise<TutorOut> {
-  const system = await personaSystem(p, `${userText} ${history.slice(-3).map((t) => t.text).join(" ")}`);
+  const system = await personaSystem(p, `${userText} ${history.slice(-3).map((t) => t.text).join(" ")}`, userId);
   return callClaude({
     feature: "tutor", userId, system, json: TutorOut, maxTokens: 1500,
     messages: [{
@@ -60,7 +60,7 @@ export const BossOut = z.object({ final_score: z.number().int().min(0).max(100),
 
 /** Holistic grade for a finished boss conversation. "passed" is decided by the server, not the model. */
 export async function gradeBoss(userId: string, p: PersonaRow, turns: Turn[], passScore: number) {
-  const system = await personaSystem(p, turns.filter((t) => t.sender === "user").map((t) => t.text).join(" "));
+  const system = await personaSystem(p, turns.filter((t) => t.sender === "user").map((t) => t.text).join(" "), userId);
   return callClaude({
     feature: "grade", userId, system, json: BossOut, maxTokens: 1200, effort: "medium",
     messages: [{
