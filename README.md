@@ -1,12 +1,11 @@
+<div align="center">
+
 # Slangwise
 
-**Learn how Filipinos actually talk and text.** Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-speech.
-<img width="1347" height="687" alt="image" src="https://github.com/user-attachments/assets/9c081cb7-b620-4be1-a203-4a756ca96e94" />
-<img width="1507" height="716" alt="image" src="https://github.com/user-attachments/assets/6b50372c-3cc6-4516-bee0-5b9a1b0c6745" />
-<img width="1497" height="642" alt="image" src="https://github.com/user-attachments/assets/b4326083-159d-4905-8d89-9d3e6247b5a4" />
-<img width="1506" height="728" alt="image" src="https://github.com/user-attachments/assets/ccd9d525-9c9f-47c7-8aee-671d146071b8" />
-<img width="1500" height="725" alt="image" src="https://github.com/user-attachments/assets/0fa22158-178a-4e77-9097-9befe895f638" />
+**Learn how Filipinos actually talk and text.**<br>
+Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-speech.
 
+[**Live demo → slangwise.jianofreo.com**](https://slangwise.jianofreo.com)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -20,6 +19,25 @@
 ![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=black)
 ![Last commit](https://img.shields.io/github/last-commit/JianoFreo/slangwise)
 ![Repo size](https://img.shields.io/github/repo-size/JianoFreo/slangwise)
+
+<br>
+
+<img src="https://github.com/user-attachments/assets/9c081cb7-b620-4be1-a203-4a756ca96e94" alt="Slangwise landing page" width="100%">
+
+</div>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="https://github.com/user-attachments/assets/6b50372c-3cc6-4516-bee0-5b9a1b0c6745" alt="Slangwise screenshot 2"></td>
+    <td width="50%"><img src="https://github.com/user-attachments/assets/b4326083-159d-4905-8d89-9d3e6247b5a4" alt="Slangwise screenshot 3"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="https://github.com/user-attachments/assets/ccd9d525-9c9f-47c7-8aee-671d146071b8" alt="Slangwise screenshot 4"></td>
+    <td width="50%"><img src="https://github.com/user-attachments/assets/0fa22158-178a-4e77-9097-9befe895f638" alt="Slangwise screenshot 5"></td>
+  </tr>
+</table>
 
 ---
 
@@ -51,7 +69,6 @@
 ```
 slangwise/
 ├── package.json        # root build/start scripts
-├── render.yaml         # Render blueprint (single web service)
 ├── backend/
 │   └── src/
 │       ├── server.ts, app.ts
@@ -96,7 +113,7 @@ EMBED_MODEL=bge-m3
 # Optional TTS
 ELEVENLABS_API_KEY=
 ELEVENLABS_VOICE_ID=
-SAPINSAPIN_TTS=true
+SAPINSAPIN_TTS=0          # 1 = local SapinSapin voice (heavy, keep off on free hosting)
 ```
 
 Set up the database and an admin account, then run the app:
@@ -117,7 +134,6 @@ npm run dev:frontend   # http://localhost:5173 (proxies /api to :5000)
 | `npm --prefix backend run admin:create` | Create an admin from `ADMIN_USERNAME` / `ADMIN_PASSWORD` |
 | `npm --prefix backend run db:embed` | Compute embeddings for dataset entries |
 | `npm --prefix backend run data:fetch` | Import curated Filipino phrases (Wiktionary, Tatoeba) for review |
-| `npm run build` / `npm start` | Production build and start (backend serves the frontend) |
 
 ## Roles
 
@@ -129,9 +145,17 @@ npm run dev:frontend   # http://localhost:5173 (proxies /api to :5000)
 
 ## Deploy (Render)
 
-1. Push to GitHub, then on Render choose **New > Blueprint** and pick this repo.
-2. Fill in the secrets `render.yaml` asks for: `DATABASE_URL`, `GEMINI_API_KEY`.
-3. The build runs the migrations automatically, and the health check is `/api/health`.
+Two Render services, with the frontend on a custom subdomain:
+
+| Service | Type | Root dir | Build / start | Environment |
+|---|---|---|---|---|
+| `slangwise` | Static site | `frontend` | `npm install && npm run build`, publish `dist` | `VITE_API_BASE_URL=https://slangwise-server.onrender.com` |
+| `slangwise-server` | Web service | `backend` | `npm install && npm run build` / `npm run start` | `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN=https://slangwise.jianofreo.com` |
+
+- **Static site rewrite:** `/*` → `/index.html` (Rewrite), so deep links like `/learn` load.
+- **Custom domain:** `slangwise.jianofreo.com` is a CNAME to `slangwise.onrender.com`.
+- **Health check:** `/api/health`.
+- **Migrations:** run `npm --prefix backend run db:init` after adding a new migration file.
 
 ## License
 
