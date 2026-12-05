@@ -4,6 +4,8 @@ import { requireRole } from "../middlewares/role.middleware.js";
 import * as get from "../controllers/learner/getRequests.controller.js";
 import * as post from "../controllers/learner/postRequests.controller.js";
 import * as upd from "../controllers/learner/updateRequests.controller.js";
+import * as ai from "../controllers/learner/aiRequests.controller.js";
+import { aiRateLimit } from "../middlewares/aiRateLimit.middleware.js";
 
 const router = Router();
 router.use(authMiddleware, requireRole("learner", "contributor", "admin"));
@@ -18,5 +20,11 @@ router.post("/exercises/:exerciseId/attempt", post.attemptExercise);
 router.post("/suggestions", post.suggestEntry);
 router.get("/profile", get.getProfile);
 router.patch("/profile", upd.updateProfile);
+
+// AI tools (Translator Studio), daily-limited for learners
+router.post("/ai/translate", aiRateLimit, ai.translateHandler);
+router.post("/ai/detect", aiRateLimit, ai.detectHandler);
+router.post("/ai/normalize", aiRateLimit, ai.normalizeHandler);
+router.post("/ai/laugh", aiRateLimit, ai.laughHandler);
 
 export default router;
