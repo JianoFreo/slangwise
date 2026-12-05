@@ -27,8 +27,10 @@ export const ENV = {
   AI_PROVIDER,
   ANTHROPIC_API_KEY: anthropicKey,
   GEMINI_API_KEY: geminiKey,
-  GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
-  GEMINI_FAST_MODEL: process.env.GEMINI_FAST_MODEL ?? process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite",
+  // "-latest" aliases follow Google's renames (gemini-2.5-flash was retired for new keys). Flash-Lite answers in
+  // ~3 s on the free tier with good Taglish; full Flash took 40-50 s there because it thinks first.
+  GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-flash-lite-latest",
+  GEMINI_FAST_MODEL: process.env.GEMINI_FAST_MODEL ?? process.env.GEMINI_MODEL ?? "gemini-flash-lite-latest",
   OLLAMA_URL: (process.env.OLLAMA_URL ?? "http://localhost:11434").replace(/\/$/, ""),
   OLLAMA_MODEL: process.env.OLLAMA_MODEL ?? "qwen2.5-coder:7b",
   OLLAMA_FAST_MODEL: process.env.OLLAMA_FAST_MODEL ?? process.env.OLLAMA_MODEL ?? "qwen2.5-coder:7b",

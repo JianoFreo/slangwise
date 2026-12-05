@@ -1,0 +1,98 @@
+{
+ "version": "1.0",
+ "truncation": null,
+ "padding": null,
+ "added_tokens": [
+  {
+   "id": 41,
+   "content": "<unk>",
+   "single_word": false,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": false,
+   "special": true
+  }
+ ],
+ "normalizer": {
+  "type": "Sequence",
+  "normalizers": [
+   {
+    "type": "Lowercase"
+   },
+   {
+    "type": "Replace",
+    "pattern": {
+     "Regex": "[^ '\\-0123456789_abcdefghijklmnopqrstuvwxyz—]"
+    },
+    "content": ""
+   },
+   {
+    "type": "Strip",
+    "strip_left": true,
+    "strip_right": true
+   },
+   {
+    "type": "Replace",
+    "pattern": {
+     "Regex": "(?=.)|(?<!^)$"
+    },
+    "content": "0"
+   }
+  ]
+ },
+ "pre_tokenizer": {
+  "type": "Split",
+  "pattern": {
+   "Regex": ""
+  },
+  "behavior": "Isolated",
+  "invert": false
+ },
+ "post_processor": null,
+ "decoder": null,
+ "model": {
+  "vocab": {
+   " ": 27,
+   "'": 10,
+   "-": 9,
+   "0": 0,
+   "1": 23,
+   "2": 15,
+   "3": 35,
+   "4": 32,
+   "5": 18,
+   "6": 4,
+   "7": 37,
+   "8": 22,
+   "9": 11,
+   "_": 28,
+   "a": 24,
+   "b": 38,
+   "c": 8,
+   "d": 3,
+   "e": 16,
+   "f": 39,
+   "g": 6,
+   "h": 20,
+   "i": 33,
+   "j": 1,
+   "k": 34,
+   "l": 29,
+   "m": 31,
+   "n": 30,
+   "o": 36,
+   "p": 25,
+   "q": 17,
+   "r": 14,
+   "s": 5,
+   "t": 19,
+   "u": 12,
+   "v": 13,
+   "w": 7,
+   "x": 26,
+   "y": 40,
+   "z": 2,
+   "—": 21
+  }
+ }
+}

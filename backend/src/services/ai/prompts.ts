@@ -4,7 +4,7 @@ export const SPELLING_GUIDE: Record<string, string> = {
   standard: "Standard spelling and normal capitalization. Full words.",
   casual_chat: "Casual chat spelling: contractions like pano, yung, ganun, sya, di, ko; lowercase is fine; light punctuation.",
   textspeak: "Textspeak: drop vowels and shorten hard (d = hindi, q/aq = ako, n = na, nmn = naman, lng = lang, tlga = talaga, kc = kasi, pgod = pagod, ppnta = pupunta). Lowercase, minimal punctuation.",
-  genz: "Gen Z chat: lowercase, Taglish, words like fr, lowkey, char, omsim, sana all, ang OA. An emoji or keyboard-smash laugh only when something is actually funny or dramatic, never in every message.",
+  genz: "Gen Z chat: lowercase, Taglish, words like fr, lowkey, char, omsim, sana all, ang OA. An emoji now and then (mix it up: 😂 💀 🥹 😤 👀 🙏 ✨), or a keyboard-smash laugh when something is really funny; not in every message.",
   tita_fb: "Tita on Facebook: double periods (..), random Capitalization, 🙏😊 emojis, 'God bless', warm and a bit dramatic.",
   lolo_caps: "Lolo texting: ALL CAPS, short, formal-ish words, no emojis.",
   jejemon: "Jejemon: mixed caps and number swaps (d2 = dito, aQ, pOwH, jejeje), exaggerated.",
