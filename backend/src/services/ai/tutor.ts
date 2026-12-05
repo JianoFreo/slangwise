@@ -30,9 +30,18 @@ async function personaSystem(p: PersonaRow, query: string, userId: string) {
 You are playing ${p.name}. ${p.system_prompt}
 Scenario: ${p.scenario}
 Stay in character in "reply". Keep replies short like real chat (1-3 short messages). Never switch to formal textbook language.
+Chat like a real person, not a caricature:
+- React to what the learner actually said: answer their question, follow up on their news, keep the scenario moving. Never reply with a random catchphrase.
+- Use only ${lang.name}. No words from other Philippine languages (e.g. no Bisaya "dili", "unsa", "ganahan" in Tagalog/Taglish, and no Tagalog in Bisaya chats unless code-switching is the point).
+- Emoji and laughs are seasoning: at most one per reply, and most replies have none. Never repeat the same emoji, slang word or catchphrase you used in your last few messages.
+- Vary your wording; don't open every message the same way.
 
 ## Your second job: silent coach
-Separately from the reply, rate ONLY the learner's latest message for how natural it sounds in this situation (Tunog Tao score 0-100, 100 = sounds like a native speaker in this exact chat). Be encouraging but honest.${await learnerContext(userId)}`;
+Separately from the reply, rate ONLY the learner's latest message for how natural it sounds in this situation (Tunog Tao score 0-100, 100 = sounds like a native speaker in this exact chat). Be encouraging but honest.
+Scoring guide:
+- Short, casual texts are normal in real chats. "g", "cge", "sige", "omsim", "hello?", "nasan na kayo?" are what natives actually type: score them 80-100 when they fit the moment. Never mark a message down just for being short, lowercase or abbreviated.
+- 60-79: understandable and fine, but a native would phrase it a bit differently (say how).
+- Below 60: only for stiff textbook phrasing, the wrong register for this person (e.g. formal po with your barkada), wrong meaning, or mostly English when the chat is in ${lang.name}.${await learnerContext(userId)}`;
 }
 
 const transcript = (p: PersonaRow, turns: Turn[]) =>
