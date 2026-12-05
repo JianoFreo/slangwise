@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
-import { speakNatural } from "../lib/tts";
+import { speakNatural, warmUpVoice } from "../lib/tts";
 import { cx } from "./ui";
 
 /** Small speaker button: plays the text in a natural Filipino voice. */
 export default function SpeakButton({ text, languageCode, className }: { text: string; languageCode?: string; className?: string }) {
   const [busy, setBusy] = useState(false);
+  useEffect(() => { warmUpVoice(); }, []); // start downloading the Filipino voice model in the background
   return (
     <button type="button" aria-label="Listen" title="Listen" disabled={busy}
       onClick={async () => { setBusy(true); await speakNatural(text, languageCode); setBusy(false); }}
