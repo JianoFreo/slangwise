@@ -37,7 +37,7 @@ export async function courseLessonsWithProgress(course_id: string, user_id: stri
      LEFT JOIN lesson_progress lp ON lp.lesson_id = l.lesson_id AND lp.user_id = $2
      WHERE u.course_id = $1 ORDER BY u.display_order, u.id, l.display_order, l.id`,
     [course_id, user_id],
-  ) as Promise<{ lesson_id: string; unit_id: string; title: string; is_boss: boolean; xp_reward: number; progress_status: string | null; best_score: number | null }[]>;
+  ) as unknown as Promise<{ lesson_id: string; unit_id: string; title: string; is_boss: boolean; xp_reward: number; progress_status: string | null; best_score: number | null }[]>;
 }
 
 /** A lesson is unlocked when every lesson before it in the course is completed. */
