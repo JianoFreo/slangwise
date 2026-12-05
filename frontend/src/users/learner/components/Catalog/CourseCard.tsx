@@ -2,7 +2,7 @@ import { ArrowUpRight, BookOpen, Clock, GraduationCap } from "lucide-react";
 import type { Course } from "../../../../interface";
 import { LEVEL_LABEL } from "../../../../interface";
 import { Pill, ProgressBar, cx } from "../../../../components/ui";
-import CourseCover from "../../../../components/CourseCover";
+import CourseCover, { categoryIcon, categoryLabel } from "../../../../components/CourseCover";
 
 export default function CourseCard({ course, onOpen }: { course: Course; onOpen: () => void }) {
   const soon = course.language_status === "coming_soon";
@@ -24,6 +24,7 @@ export default function CourseCard({ course, onOpen }: { course: Course; onOpen:
       </div>
       <div className="flex flex-wrap gap-1.5">
         <Pill tone="brand">{course.language_name ?? course.language_code}</Pill>
+        <Pill><span className="inline-flex items-center gap-1 [&_svg]:size-3">{categoryIcon(course.category)}{categoryLabel(course.category)}</span></Pill>
         <Pill>{LEVEL_LABEL[course.level]}</Pill>
         {course.course_type === "full_path" && <Pill tone="stone">Full path</Pill>}
         {soon && <Pill tone="amber">Coming soon</Pill>}
@@ -32,7 +33,7 @@ export default function CourseCard({ course, onOpen }: { course: Course; onOpen:
       </div>
       <div className="mt-auto flex items-center gap-4 border-t border-stone-100 pt-3 text-xs font-medium text-stone-500">
         <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />~{course.estimated_days} {course.estimated_days === 1 ? "day" : "days"}</span>
-        <span className="inline-flex items-center gap-1"><BookOpen className="size-3.5" aria-hidden />{total} lessons</span>
+        <span className="inline-flex items-center gap-1"><BookOpen className="size-3.5" aria-hidden />{total} {total === 1 ? "lesson" : "lessons"}</span>
         {course.enrolled && total > 0 && (
           <span className="ml-auto flex w-24 items-center gap-2"><ProgressBar value={done / total} className="h-1.5" /><span className="tabular-nums">{done}/{total}</span></span>
         )}
