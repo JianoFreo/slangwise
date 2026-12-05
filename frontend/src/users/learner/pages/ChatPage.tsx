@@ -3,6 +3,8 @@ import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
 import type { ChatSession, Persona } from "../../../interface";
 import { Button, Card, ErrorNote, Loading, PageTitle, Pill, ScoreChip, StatusPill } from "../../../components/ui";
+import { Avatar } from "../../../components/CourseCover";
+import { ChevronRight, MessageCircle } from "lucide-react";
 import ChatWindow from "../../../components/chat/ChatWindow";
 import { useLearner } from "../Learner";
 
@@ -30,31 +32,33 @@ export default function ChatPage({ sessionId }: { sessionId: string | null }) {
   if (personas.loading || sessions.loading) return <Loading />;
   return (
     <div className="space-y-6">
-      <PageTitle title="Chat practice" subtitle="Talk to real-sounding Filipinos. Every reply gets a Tunog Tao score." />
+      <PageTitle title="Chat practice" subtitle="Practice real conversations. Every reply gets a score and tips." />
       <ErrorNote message={personas.error ?? sessions.error ?? error} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(personas.data?.personas ?? []).map((p) => (
-          <Card key={p.persona_id} className="flex flex-col gap-3">
+          <Card key={p.persona_id} className="group flex flex-col gap-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
             <div className="flex items-center gap-3">
-              <span className="text-5xl" aria-hidden>{p.avatar_emoji}</span>
-              <div><p className="font-display text-xl font-bold">{p.name}</p><div className="flex flex-wrap gap-1"><Pill tone="brand">{p.language_name}</Pill><Pill>{p.register}</Pill></div></div>
+              <Avatar name={p.name} size={48} className="transition-transform group-hover:scale-105" />
+              <div className="min-w-0"><p className="font-display text-lg font-bold">{p.name}</p><div className="mt-1 flex flex-wrap gap-1"><Pill tone="brand">{p.language_name}</Pill><Pill>{p.register}</Pill></div></div>
             </div>
-            <p className="text-sm text-stone-600">{p.scenario}</p>
-            <Button className="mt-auto" loading={busy === p.persona_id} onClick={() => start({ persona_id: p.persona_id })}>Chat with {p.name.split(" ")[0]}</Button>
+            <p className="text-sm text-stone-500">{p.scenario}</p>
+            {p.opening_line && <p className="rounded-2xl rounded-bl-md bg-stone-100 px-3.5 py-2 text-sm text-stone-700">{p.opening_line}</p>}
+            <Button className="mt-auto" variant="secondary" loading={busy === p.persona_id} onClick={() => start({ persona_id: p.persona_id })}><MessageCircle aria-hidden />Chat with {p.name.split(" ")[0]}</Button>
           </Card>
         ))}
       </div>
       {(sessions.data?.sessions.length ?? 0) > 0 && (
         <section>
-          <h2 className="mb-2 font-display text-xl font-bold">Recent chats</h2>
-          <ul className="space-y-2">
+          <h2 className="mb-3 font-display text-xl font-bold">Recent chats</h2>
+          <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-soft">
             {sessions.data!.sessions.map((s) => (
               <li key={s.session_id}>
-                <button onClick={() => go("chat", { id: s.session_id })} className="flex w-full items-center gap-3 rounded-2xl border-2 border-stone-200 bg-white p-3 text-left hover:border-stone-400">
-                  <span className="text-2xl">{s.persona.avatar_emoji}</span>
-                  <span className="flex-1 font-bold">{s.persona.name}{s.lesson_id ? " · boss" : ""} <span className="text-xs font-semibold text-stone-500">· {s.user_turns} replies</span></span>
+                <button onClick={() => go("chat", { id: s.session_id })} className="group flex w-full items-center gap-3 p-3.5 text-left transition hover:bg-stone-50">
+                  <Avatar name={s.persona.name} size={36} />
+                  <span className="min-w-0 flex-1"><span className="block font-medium">{s.persona.name}{s.lesson_id ? " (final chat)" : ""}</span><span className="text-xs text-stone-500">{s.user_turns} replies</span></span>
                   {s.final_score !== null && <ScoreChip score={s.final_score} />}
                   <StatusPill status={s.status} />
+                  <ChevronRight className="size-4 text-stone-300 transition group-hover:translate-x-0.5" aria-hidden />
                 </button>
               </li>
             ))}

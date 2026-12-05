@@ -24,7 +24,7 @@ function LanguagesModal({ user, languages, onClose, onSaved }: { user: UserRow; 
     <Modal open onClose={onClose} title={`Languages ${user.display_name ?? user.username} can review`}>
       <div className="grid gap-2 sm:grid-cols-2">
         {languages.map((l) => (
-          <label key={l.language_code} className="flex items-center gap-2 rounded-xl border-2 border-stone-100 p-2 font-bold">
+          <label key={l.language_code} className="flex items-center gap-2 rounded-xl border border-stone-100 p-2 font-semibold">
             <input type="checkbox" className="h-4 w-4" checked={sel.includes(l.language_code)}
               onChange={(e) => setSel(e.target.checked ? [...sel, l.language_code] : sel.filter((x) => x !== l.language_code))} />
             {l.name} <span className="font-mono text-xs text-stone-400">{l.language_code}</span>
@@ -69,13 +69,13 @@ export default function UsersPage() {
       </Card>
       <ErrorNote message={error ?? actionError} />
       {loading ? <Loading /> : (
-        <div className="overflow-x-auto rounded-3xl border-2 border-stone-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
           <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-stone-50 text-left text-xs uppercase text-stone-500"><tr><th className="p-2">User</th><th className="p-2">Role</th><th className="p-2">Languages</th><th className="p-2">XP</th><th className="p-2">Status</th><th className="p-2" /></tr></thead>
+            <thead className="bg-stone-50 text-left text-xs font-medium text-stone-500"><tr><th className="p-2">User</th><th className="p-2">Role</th><th className="p-2">Languages</th><th className="p-2">XP</th><th className="p-2">Status</th><th className="p-2" /></tr></thead>
             <tbody>
               {(data?.users ?? []).map((u) => (
                 <tr key={u.user_id} className="border-t border-stone-100">
-                  <td className="p-2"><p className="font-bold">{u.display_name ?? u.username} {u.user_id === me && <Pill tone="brand">you</Pill>}</p><p className="text-xs text-stone-500">@{u.username} · {u.email}</p></td>
+                  <td className="p-2"><p className="font-semibold">{u.display_name ?? u.username} {u.user_id === me && <Pill tone="brand">you</Pill>}</p><p className="text-xs text-stone-500">@{u.username} · {u.email}</p></td>
                   <td className="p-2">
                     <Select aria-label="Role" value={u.role} disabled={u.user_id === me} onChange={(e) => patch(u, { role: e.target.value as Role })} className="min-h-9 py-1 text-xs">
                       <option value="learner">learner</option><option value="contributor">contributor</option><option value="admin">admin</option>
@@ -84,11 +84,11 @@ export default function UsersPage() {
                   <td className="p-2">
                     {u.role === "contributor" ? (
                       <button onClick={() => setLangUser(u)} className="flex flex-wrap gap-1 text-left">
-                        {u.contributor_languages.length ? u.contributor_languages.map((l) => <Pill key={l} tone="brand">{l}</Pill>) : <span className="text-xs font-bold text-brand-700">Assign languages</span>}
+                        {u.contributor_languages.length ? u.contributor_languages.map((l) => <Pill key={l} tone="brand">{l}</Pill>) : <span className="text-xs font-semibold text-brand-700">Assign languages</span>}
                       </button>
-                    ) : <span className="text-xs text-stone-400">{u.role === "admin" ? "all" : "–"}</span>}
+                    ) : <span className="text-xs text-stone-400">{u.role === "admin" ? "all" : "-"}</span>}
                   </td>
-                  <td className="p-2">{u.xp}<span className="text-xs text-stone-400"> · 🔥{u.streak_days}</span></td>
+                  <td className="p-2">{u.xp}<span className="text-xs text-stone-400"> · {u.streak_days}d streak</span></td>
                   <td className="p-2"><StatusPill status={u.account_status} /></td>
                   <td className="p-2 text-right">
                     {u.user_id !== me && (u.account_status === "active"
@@ -102,7 +102,7 @@ export default function UsersPage() {
         </div>
       )}
       <div className="flex items-center justify-between text-sm">
-        <span className="text-stone-500">{data?.total ? `${offset + 1}–${Math.min(offset + PAGE, data.total)} of ${data.total}` : ""}</span>
+        <span className="text-stone-500">{data?.total ? `${offset + 1}-${Math.min(offset + PAGE, data.total)} of ${data.total}` : ""}</span>
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Prev</Button>
           <Button size="sm" variant="secondary" disabled={!data || offset + PAGE >= data.total} onClick={() => setOffset(offset + PAGE)}>Next</Button>

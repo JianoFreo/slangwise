@@ -58,6 +58,7 @@ export interface SafeUser {
   account_status: "active" | "deactivated";
   home_language: string | null;
   learning_goal: LearningGoal | null;
+  learning_language?: string | null;
   xp: number;
   streak_days: number;
   last_active_date: string | null;

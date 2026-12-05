@@ -39,12 +39,12 @@ export default function EntryPicker({ languageCode, value, onChange }: { languag
       </div>
       <Input placeholder="Search approved entries to link..." value={q} onChange={(e) => setQ(e.target.value)} />
       {results.length > 0 && (
-        <ul className="max-h-48 overflow-y-auto rounded-2xl border-2 border-stone-200 bg-white">
+        <ul className="max-h-48 overflow-y-auto rounded-2xl border border-stone-200 bg-white">
           {results.map((e) => (
             <li key={e.entry_id}>
               <button type="button" disabled={value.includes(e.entry_id)} onClick={() => { onChange([...value, e.entry_id]); setKnown((k) => ({ ...k, [e.entry_id]: e })); setQ(""); }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-amber-50 disabled:opacity-40">
-                <span className="font-bold">{e.text}</span> <span className="text-stone-500">· {e.meaning_en}</span>
+                className="w-full px-3 py-2 text-left text-sm hover:bg-stone-50 disabled:opacity-40">
+                <span className="font-semibold">{e.text}</span> <span className="text-stone-500">· {e.meaning_en}</span>
               </button>
             </li>
           ))}

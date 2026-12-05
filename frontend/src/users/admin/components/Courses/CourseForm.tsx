@@ -38,7 +38,7 @@ export default function CourseForm({ initial, languages, onSubmit, busy, submitL
       </Field>
       <Field label="Estimated days"><Input type="number" min={1} max={365} value={v.estimated_days} onChange={(e) => set("estimated_days", Number(e.target.value))} /></Field>
       <Field label="Cover emoji"><Input value={v.cover_emoji} maxLength={16} onChange={(e) => set("cover_emoji", e.target.value)} /></Field>
-      <div className="sm:col-span-2"><Field label="Certificate title" hint='e.g. "Certified Tita-Approved 🏅"'><Input value={v.certificate_title ?? ""} onChange={(e) => set("certificate_title", e.target.value)} /></Field></div>
+      <div className="sm:col-span-2"><Field label="Certificate title" hint='e.g. "Certified Tita-Approved"'><Input value={v.certificate_title ?? ""} onChange={(e) => set("certificate_title", e.target.value)} /></Field></div>
       <div className="sm:col-span-2"><Field label="Description"><Textarea value={v.description ?? ""} onChange={(e) => set("description", e.target.value)} /></Field></div>
       <div className="sm:col-span-2"><Button type="submit" loading={busy} className="w-full">{submitLabel}</Button></div>
     </form>

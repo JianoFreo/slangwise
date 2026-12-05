@@ -32,15 +32,15 @@ function ReviewCard({ e, languages, isAdmin, onDone }: { e: DatasetEntry & { cre
         <span className="font-mono text-xs text-stone-500">{e.language_code}</span>
         <span className="text-xs text-stone-500">by {e.created_by_name ?? "unknown"} · {new Date(e.created_at).toLocaleDateString()}</span>
       </div>
-      <p className="font-display text-xl font-bold">{e.text}</p>
+      <p className="font-display text-xl font-semibold">{e.text}</p>
       <div className="grid gap-1 text-sm text-stone-700 sm:grid-cols-2">
-        {e.meaning_en && <p><span className="font-bold">Means:</span> {e.meaning_en}</p>}
-        {e.standard_form && <p><span className="font-bold">Standard:</span> {e.standard_form}</p>}
-        <p><span className="font-bold">Style:</span> {e.register} · {e.spelling_style} · {e.category.replace(/_/g, " ")}</p>
-        {e.slang_status !== "na" && <p><span className="font-bold">Slang:</span> {e.slang_status}</p>}
+        {e.meaning_en && <p><span className="font-semibold">Means:</span> {e.meaning_en}</p>}
+        {e.standard_form && <p><span className="font-semibold">Standard:</span> {e.standard_form}</p>}
+        <p><span className="font-semibold">Style:</span> {e.register} · {e.spelling_style} · {e.category.replace(/_/g, " ")}</p>
+        {e.slang_status !== "na" && <p><span className="font-semibold">Slang:</span> {e.slang_status}</p>}
       </div>
       {e.context && <p className="rounded-2xl bg-stone-50 p-2 text-sm text-stone-600">{e.context}</p>}
-      {e.review_note && <p className="rounded-2xl bg-amber-50 p-2 text-sm"><span className="font-bold">Note:</span> {e.review_note}</p>}
+      {e.review_note && <p className="rounded-2xl bg-amber-50 p-2 text-sm"><span className="font-semibold">Note:</span> {e.review_note}</p>}
       <Input aria-label="Review note" placeholder="Note for the record (optional)" value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={500} />
       <ErrorNote message={error} />
       <div className="flex flex-wrap gap-2">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, errMsg } from "../../../../lib/axios";
+import { HeartHandshake, MessageSquarePlus } from "lucide-react";
 import { Button, ErrorNote, Field, Input, Modal, Textarea } from "../../../../components/ui";
 
 /** "Hindi ganyan magsalita, eto dapat": the learner side of the data flywheel. */
@@ -21,17 +22,18 @@ export default function SuggestButton({ languageCode, context, original }: { lan
   }
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => { setOpen(true); setDone(false); setText(""); }}>🛠️ Hindi ganyan magsalita</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Hindi ganyan, eto dapat">
+      <Button variant="ghost" size="sm" onClick={() => { setOpen(true); setDone(false); setText(""); }}><MessageSquarePlus aria-hidden />Suggest a better phrasing</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Suggest a better phrasing">
         {done ? (
           <div className="space-y-3 text-center">
-            <p className="text-4xl">🙏</p>
-            <p className="font-bold">Salamat! A native-speaker reviewer will check it. If approved, the AI learns from it.</p>
-            <Button onClick={() => setOpen(false)}>Sige</Button>
+            <span className="mx-auto grid size-14 animate-bounce-in place-items-center rounded-2xl bg-emerald-100 text-emerald-600"><HeartHandshake className="size-7" aria-hidden /></span>
+            <p className="font-display text-lg font-bold">Thanks for the suggestion</p>
+            <p className="text-sm text-stone-500">A native-speaker reviewer will check it. If approved, the AI learns from it.</p>
+            <Button onClick={() => setOpen(false)}>Done</Button>
           </div>
         ) : (
           <div className="space-y-3">
-            {original && <p className="rounded-2xl bg-stone-100 p-3 text-sm"><span className="font-bold">We said:</span> {original}</p>}
+            {original && <p className="rounded-xl bg-stone-50 p-3 text-sm ring-1 ring-stone-200"><span className="font-semibold">We said:</span> {original}</p>}
             <Field label="How do people actually say it?"><Input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoFocus /></Field>
             <Field label="Meaning in English (optional)"><Input value={meaning} onChange={(e) => setMeaning(e.target.value)} maxLength={300} /></Field>
             <Field label="Who says it, where? (optional)"><Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></Field>

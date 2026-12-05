@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { Card, Loading, PageTitle, ProgressBar, cx, Empty } from "../../../components/ui";
-import Mascot from "../../../components/Mascot";
+import { Award, BookCheck, ChevronRight, Flame, GraduationCap, Lock, MessageCircle, Sparkles } from "lucide-react";
+import { Card, CountUp, Empty, Loading, ProgressBar, cx } from "../../../components/ui";
+import { Avatar } from "../../../components/CourseCover";
 import { useLearner } from "../Learner";
 
 const LEVELS = ["Turista", "Balikbayan", "Kapitbahay", "Barkada", "Pinoy na Pinoy"];
@@ -9,40 +10,64 @@ export default function ProfilePage() {
   const { profile } = useLearner();
   if (!profile) return <Loading />;
   const { user, level, badges, certificates, stats } = profile;
+  const name = user.display_name ?? user.username;
+  const li = LEVELS.indexOf(level.name);
+  const earned = badges.filter((b) => b.earned).length;
+  const STATS = [
+    { icon: <Sparkles />, tint: "text-amber-500", value: user.xp, label: "Total XP" },
+    { icon: <Flame />, tint: "text-orange-500", value: user.streak_days, label: "Day streak" },
+    { icon: <BookCheck />, tint: "text-emerald-600", value: stats.lessons_completed, label: "Lessons done" },
+    { icon: <MessageCircle />, tint: "text-brand-600", value: stats.avg_tunog_tao || 0, label: "Avg. human score" },
+  ];
   return (
-    <div className="space-y-6">
-      <PageTitle title={user.display_name ?? user.username} subtitle={`@${user.username}`} />
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="md:col-span-2">
-          <div className="flex items-center gap-4">
-            <Mascot size={72} mood="happy" />
-            <div className="flex-1">
-              <p className="text-sm font-bold text-stone-500">Level</p>
-              <p className="font-display text-3xl font-bold">{level.name}</p>
-              <ProgressBar value={level.progress} tone="amber" className="mt-2" />
-              <p className="mt-1 text-xs font-bold text-stone-500">{level.next_level ? `${level.xp_to_next} XP to ${level.next_level}` : "Max level!"}</p>
+    <div className="space-y-8">
+      <div className="flex animate-fade-up items-center gap-4">
+        <Avatar name={name} size={64} />
+        <div>
+          <h1 className="font-display text-3xl font-bold sm:text-4xl">{name}</h1>
+          <p className="text-stone-500">@{user.username}</p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <Card className="p-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-stone-500">Current level</p>
+              <p className="mt-1 font-display text-3xl font-bold">{level.name}</p>
             </div>
+            <p className="text-sm text-stone-500">{level.next_level ? `${level.xp_to_next} XP to ${level.next_level}` : "Max level"}</p>
           </div>
-          <ol className="mt-4 flex flex-wrap gap-1.5" aria-label="Levels">
-            {LEVELS.map((l) => <li key={l} className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", l === level.name ? "bg-brand-600 text-white" : "bg-stone-100 text-stone-500")}>{l}</li>)}
+          <ProgressBar value={level.progress} tone="brand" className="mt-4" />
+          <ol className="mt-6 grid grid-cols-5 gap-1" aria-label="Levels">
+            {LEVELS.map((l, i) => (
+              <li key={l} aria-current={i === li ? "step" : undefined} className="flex flex-col items-center gap-2 text-center">
+                <span className={cx("h-1.5 w-full rounded-full", i <= li ? "bg-brand-500" : "bg-stone-200")} />
+                <span className={cx("text-[11px] leading-tight", i === li ? "font-semibold text-ink" : "text-stone-400")}>{l}</span>
+              </li>
+            ))}
           </ol>
         </Card>
-        <Card className="grid grid-cols-2 gap-3 text-center">
-          <div><p className="font-display text-3xl font-bold text-amber-600">⭐{user.xp}</p><p className="text-xs font-bold text-stone-500">XP</p></div>
-          <div><p className="font-display text-3xl font-bold text-orange-600">🔥{user.streak_days}</p><p className="text-xs font-bold text-stone-500">Tuloy-tuloy</p></div>
-          <div><p className="font-display text-2xl font-bold">{stats.lessons_completed}</p><p className="text-xs font-bold text-stone-500">Lessons</p></div>
-          <div><p className="font-display text-2xl font-bold">{stats.avg_tunog_tao || "—"}</p><p className="text-xs font-bold text-stone-500">Avg Tunog Tao</p></div>
-        </Card>
+        <div className="stagger grid grid-cols-2 gap-3">
+          {STATS.map((s) => (
+            <Card key={s.label} className="p-4">
+              <span aria-hidden className={cx("[&_svg]:size-5", s.tint)}>{s.icon}</span>
+              <p className="mt-2 font-display text-2xl font-bold"><CountUp value={s.value} /></p>
+              <p className="text-xs text-stone-500">{s.label}</p>
+            </Card>
+          ))}
+        </div>
       </div>
 
       <section>
-        <h2 className="mb-3 font-display text-2xl font-bold">Certificates</h2>
-        {certificates.length === 0 ? <Empty title="Wala pa">Finish a course to get certified.</Empty> : (
-          <div className="grid gap-3 sm:grid-cols-2">
+        <h2 className="mb-3 font-display text-xl font-bold">Certificates</h2>
+        {certificates.length === 0 ? <Empty title="No certificates yet" icon={<GraduationCap />}>Finish a course to earn one.</Empty> : (
+          <div className="stagger grid gap-3 sm:grid-cols-2">
             {certificates.map((c) => (
-              <Link key={c.certificate_id} to={`/cert/${c.certificate_id}`} className="flex items-center gap-3 rounded-3xl border-2 border-emerald-500 bg-emerald-50 p-4 hover:shadow-md">
-                <span className="text-4xl" aria-hidden>{c.cover_emoji}</span>
-                <div><p className="font-semibold">{c.title}</p><p className="text-sm text-stone-600">{c.course_title} · score {c.final_score}</p></div>
+              <Link key={c.certificate_id} to={`/cert/${c.certificate_id}`} className="group flex items-center gap-4 rounded-2xl border border-stone-200/80 bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700"><GraduationCap className="size-6" aria-hidden /></span>
+                <div className="min-w-0 flex-1"><p className="truncate font-semibold">{c.title}</p><p className="truncate text-sm text-stone-500">{c.course_title} · score {c.final_score}</p></div>
+                <ChevronRight className="size-5 text-stone-300 transition group-hover:translate-x-0.5" aria-hidden />
               </Link>
             ))}
           </div>
@@ -50,13 +75,19 @@ export default function ProfilePage() {
       </section>
 
       <section>
-        <h2 className="mb-3 font-display text-2xl font-bold">Badges</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-display text-xl font-bold">Badges</h2>
+          <p className="text-sm text-stone-500 tabular-nums">{earned} of {badges.length}</p>
+        </div>
+        <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {badges.map((b) => (
-            <div key={b.badge_code} className={cx("rounded-3xl border-2 p-3 text-center", b.earned ? "border-amber-400 bg-amber-50" : "border-stone-200 bg-white opacity-50 grayscale")}>
-              <p className="text-4xl" aria-hidden>{b.emoji}</p>
-              <p className="font-semibold">{b.name}</p>
-              <p className="text-xs text-stone-600">{b.description}</p>
+            <div key={b.badge_code} title={b.description}
+              className={cx("group rounded-2xl border p-4 transition duration-200", b.earned ? "border-amber-200 bg-white shadow-soft hover:-translate-y-0.5 hover:shadow-lift" : "border-dashed border-stone-200 bg-stone-50/60")}>
+              <span className={cx("grid size-10 place-items-center rounded-full transition-transform group-hover:rotate-12", b.earned ? "bg-amber-400 text-white" : "bg-stone-200 text-stone-400")}>
+                {b.earned ? <Award className="size-5" aria-hidden /> : <Lock className="size-4" aria-hidden />}
+              </span>
+              <p className={cx("mt-3 text-sm font-semibold", !b.earned && "text-stone-500")}>{b.name}</p>
+              <p className="mt-0.5 text-xs text-stone-500">{b.description}</p>
             </div>
           ))}
         </div>

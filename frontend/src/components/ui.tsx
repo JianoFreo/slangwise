@@ -207,6 +207,9 @@ export function Select({ children, value, onChange, disabled, className, id, ...
 /* ------------------------------------------------------------------ Pills */
 
 type Tone = "stone" | "amber" | "rose" | "brand" | "emerald";
+type LegacyTone = "sun" | "jeep" | "sky" | "banig";
+const LEGACY: Record<LegacyTone, Tone> = { sun: "amber", jeep: "rose", sky: "brand", banig: "emerald" };
+const toneOf = (t: Tone | LegacyTone): Tone => (t in LEGACY ? LEGACY[t as LegacyTone] : (t as Tone));
 const TONES: Record<Tone, string> = {
   stone: "bg-stone-100 text-stone-700 ring-stone-200",
   amber: "bg-amber-50 text-amber-800 ring-amber-200",
@@ -214,8 +217,8 @@ const TONES: Record<Tone, string> = {
   brand: "bg-brand-50 text-brand-700 ring-brand-200",
   emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
 };
-export function Pill({ children, tone = "stone", className }: { children: ReactNode; tone?: Tone; className?: string }) {
-  return <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset [&_svg]:size-3.5", TONES[tone], className)}>{children}</span>;
+export function Pill({ children, tone = "stone", className }: { children: ReactNode; tone?: Tone | LegacyTone; className?: string }) {
+  return <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset [&_svg]:size-3.5", TONES[toneOf(tone)], className)}>{children}</span>;
 }
 
 const STATUS_TONE: Record<string, Tone> = {
@@ -362,7 +365,8 @@ export function Toaster() {
 
 /* ------------------------------------------------------------------ Progress & numbers */
 
-export function ProgressBar({ value, className, tone = "emerald" }: { value: number; className?: string; tone?: "emerald" | "amber" | "brand" }) {
+export function ProgressBar({ value, className, tone: t = "emerald" }: { value: number; className?: string; tone?: "emerald" | "amber" | "brand" | LegacyTone }) {
+  const tone = toneOf(t as Tone);
   const color = tone === "emerald" ? "bg-emerald-500" : tone === "amber" ? "bg-amber-400" : "bg-brand-600";
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (

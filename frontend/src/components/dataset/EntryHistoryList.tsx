@@ -16,17 +16,17 @@ export default function EntryHistoryList({ entryId }: { entryId: string }) {
         const keys = Array.from(new Set([...Object.keys(h.before ?? {}), ...Object.keys(h.after ?? {})]))
           .filter((k) => JSON.stringify(h.before?.[k as keyof typeof h.before]) !== JSON.stringify(h.after?.[k as keyof typeof h.after]));
         return (
-          <li key={h.id} className="rounded-2xl border-2 border-stone-100 p-3 text-sm">
+          <li key={h.id} className="rounded-2xl border border-stone-100 p-3 text-sm">
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <Pill tone="brand">{h.action}</Pill>
-              <span className="font-bold">{h.changed_by_name ?? "system"}</span>
+              <span className="font-semibold">{h.changed_by_name ?? "system"}</span>
               <span className="text-xs text-stone-500">{new Date(h.created_at).toLocaleString()}</span>
             </div>
             {h.before === null ? <p className="text-stone-500">Created</p> : keys.length === 0 ? <p className="text-stone-500">No field changes</p> : (
               <ul className="space-y-0.5">
                 {keys.map((k) => (
                   <li key={k}><span className="font-mono text-xs text-stone-500">{k}</span>{" "}
-                    <span className="text-brand-700 line-through">{show(h.before?.[k as keyof typeof h.before])}</span> → <span className="font-bold text-emerald-600">{show(h.after?.[k as keyof typeof h.after])}</span></li>
+                    <span className="text-brand-700 line-through">{show(h.before?.[k as keyof typeof h.before])}</span> to <span className="font-semibold text-emerald-600">{show(h.after?.[k as keyof typeof h.after])}</span></li>
                 ))}
               </ul>
             )}

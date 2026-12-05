@@ -22,11 +22,11 @@ interface Stats { submitted: number; approved: number; rejected: number; pending
 function StatsRow({ stats }: { stats: Stats }) {
   const items = [
     ["Submitted", stats.submitted], ["Approved", stats.approved], ["Pending", stats.pending],
-    ["Approval rate", stats.approval_rate === null ? "–" : `${stats.approval_rate}%`], ["Reviews done", stats.reviews_done], ["Votes", stats.votes],
+    ["Approval rate", stats.approval_rate === null ? "-" : `${stats.approval_rate}%`], ["Reviews done", stats.reviews_done], ["Votes", stats.votes],
   ] as const;
   return (
     <div className="grid grid-cols-3 gap-2 lg:grid-cols-6">
-      {items.map(([k, v]) => <Card key={k} className="p-3 text-center"><p className="font-display text-2xl font-bold">{v}</p><p className="text-xs font-bold uppercase text-stone-500">{k}</p></Card>)}
+      {items.map(([k, v]) => <Card key={k} className="p-3 text-center"><p className="font-display text-2xl font-semibold">{v}</p><p className="text-xs font-semibold uppercase text-stone-500">{k}</p></Card>)}
     </div>
   );
 }
@@ -52,7 +52,7 @@ export default function Contributor() {
   else if (page === "add") body = (
     <div className="space-y-4">
       <PageTitle title="Add an entry" subtitle="How do people actually say it? Another reviewer will approve it." />
-      {added && <Card className="border-emerald-500 bg-emerald-50 font-bold">Added “{added}” to the review queue. Salamat!</Card>}
+      {added && <Card className="border-emerald-500 bg-emerald-50 font-semibold">Added “{added}” to the review queue. Salamat!</Card>}
       <Card><EntryForm key={added ?? "new"} initial={blankEntry(languages[0]?.language_code)} languages={languages} isAdmin={false} onSaved={(e) => { setAdded(e.text); stats.reload(); }} /></Card>
     </div>
   );
@@ -65,7 +65,7 @@ export default function Contributor() {
   );
   else body = (
     <div className="space-y-4">
-      <PageTitle title="Tama ba? 🗳️" subtitle="Which one sounds natural?" />
+      <PageTitle title="Which sounds right?" subtitle="Which one sounds natural?" />
       <TamaBa weightNote="Contributor votes count 3× a learner's." />
     </div>
   );

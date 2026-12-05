@@ -19,7 +19,7 @@ export default function LanguagesPage() {
       <div className="grid gap-3 md:grid-cols-2">
         {(data?.languages ?? []).map((l) => (
           <Card key={l.language_code} className="space-y-2">
-            <div className="flex items-baseline justify-between gap-2"><h2 className="font-display text-xl font-bold">{l.name}</h2><code className="text-xs text-stone-500">{l.language_code}</code></div>
+            <div className="flex items-baseline justify-between gap-2"><h2 className="font-display text-xl font-semibold">{l.name}</h2><code className="text-xs text-stone-500">{l.language_code}</code></div>
             <p className="text-sm text-stone-600">{l.region} · {l.approved_entries} approved entries</p>
             <Tabs value={l.status} onChange={(s) => setStatus(l.language_code, s)} items={[{ value: "live", label: "Live" }, { value: "beta", label: "Beta" }, { value: "coming_soon", label: "Coming soon" }]} />
           </Card>

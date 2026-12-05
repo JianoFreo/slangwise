@@ -6,6 +6,7 @@ export const ProfileUpdateSchema = z.object({
   display_name: z.string().trim().min(1).max(60).optional(),
   learning_goal: z.enum(["family", "partner", "travel", "work", "roots", "fun"]).optional(),
   home_language: z.string().max(40).nullable().optional(),
+  learning_language: z.string().min(1).max(40).optional(),
   onboarded: z.boolean().optional(),
 });
 

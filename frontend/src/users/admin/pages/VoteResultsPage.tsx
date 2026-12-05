@@ -10,7 +10,7 @@ function Bar({ label, value, total, tone }: { label: string; value: number; tota
   const pct = total ? Math.round((value / total) * 100) : 0;
   return (
     <div className="text-sm">
-      <div className="flex justify-between gap-2"><span className="truncate">{label}</span><span className="font-bold">{pct}%</span></div>
+      <div className="flex justify-between gap-2"><span className="truncate">{label}</span><span className="font-semibold">{pct}%</span></div>
       <div className="h-2.5 overflow-hidden rounded-full bg-stone-100"><div className={`h-full ${tone}`} style={{ width: `${pct}%` }} /></div>
     </div>
   );
@@ -65,17 +65,17 @@ export default function VoteResultsPage() {
               <Card key={p.pair_id} className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill status={p.status} /><span className="font-mono text-xs text-stone-500">{p.pair_id} · {p.language_code}</span>
-                  <span className="ml-auto text-xs font-bold text-stone-500">{t.voters} voters · weight {t.total_weight}</span>
+                  <span className="ml-auto text-xs font-semibold text-stone-500">{t.voters} voters · weight {t.total_weight}</span>
                 </div>
-                <p className="font-display text-lg font-bold">“{p.prompt_en}”</p>
+                <p className="font-display text-lg font-semibold">“{p.prompt_en}”</p>
                 <div className="space-y-2">
                   <Bar label={`A (${p.source_a}): ${p.option_a}`} value={t.a} total={t.total_weight} tone="bg-brand-500" />
                   <Bar label={`B (${p.source_b}): ${p.option_b}`} value={t.b} total={t.total_weight} tone="bg-emerald-500" />
                   <Bar label="Both OK" value={t.both_ok} total={t.total_weight} tone="bg-amber-400" />
                   <Bar label="Neither" value={t.neither} total={t.total_weight} tone="bg-brand-600" />
                 </div>
-                <p className="text-sm text-stone-600">Naturalness: A {p.naturalness_a ?? "–"} · B {p.naturalness_b ?? "–"}</p>
-                {p.promoted_entry_id ? <Pill tone="emerald">Promoted → {p.promoted_entry_id}</Pill> : (
+                <p className="text-sm text-stone-600">Naturalness: A {p.naturalness_a ?? "-"} · B {p.naturalness_b ?? "-"}</p>
+                {p.promoted_entry_id ? <Pill tone="emerald">Promoted to {p.promoted_entry_id}</Pill> : (
                   <div className="flex flex-wrap gap-2">
                     {(["a", "b"] as const).map((o) => (
                       <Button key={o} size="sm" variant={o === winner && t.voters ? "success" : "secondary"} disabled={!t.voters} loading={busy === p.pair_id + o}

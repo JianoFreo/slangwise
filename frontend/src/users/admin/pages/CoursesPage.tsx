@@ -1,3 +1,5 @@
+import CourseCover from "../../../components/CourseCover";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
@@ -26,18 +28,18 @@ export default function CoursesPage({ onOpen }: { onOpen: (id: string) => void }
   const list = (courses.data?.courses ?? []).filter((c) => filter === "all" || c.status === filter);
   return (
     <div className="space-y-4">
-      <PageTitle title="Courses" subtitle="draft → in review → published → archived" actions={<Button onClick={() => setOpen(true)}>+ New course</Button>} />
+      <PageTitle title="Courses" subtitle="Draft, in review, published, archived." actions={<Button onClick={() => setOpen(true)}><Plus aria-hidden />New course</Button>} />
       <ErrorNote message={courses.error} onRetry={courses.reload} />
       <Tabs value={filter} onChange={setFilter} items={[{ value: "all", label: "All" }, { value: "draft", label: "Draft" }, { value: "in_review", label: "In review" }, { value: "published", label: "Published" }, { value: "archived", label: "Archived" }]} />
-      <div className="overflow-x-auto rounded-3xl border-2 border-stone-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-stone-50 text-left text-xs uppercase text-stone-500">
+          <thead className="bg-stone-50 text-left text-xs font-medium text-stone-500">
             <tr><th className="p-3">Course</th><th className="p-3">Language</th><th className="p-3">Type</th><th className="p-3">Lessons</th><th className="p-3">Learners</th><th className="p-3">Status</th><th className="p-3">v</th></tr>
           </thead>
           <tbody>
             {list.map((c) => (
-              <tr key={c.course_id} onClick={() => onOpen(c.course_id)} className="cursor-pointer border-t border-stone-100 hover:bg-amber-50">
-                <td className="p-3 font-bold"><span className="mr-2" aria-hidden>{c.cover_emoji}</span>{c.title}<div className="text-xs font-normal text-stone-400">{c.course_id} · {c.slug}</div></td>
+              <tr key={c.course_id} onClick={() => onOpen(c.course_id)} className="cursor-pointer border-t border-stone-100 hover:bg-stone-50">
+                <td className="p-3"><div className="flex items-center gap-3"><CourseCover category={c.category} size="sm" /><div><p className="font-semibold">{c.title}</p><p className="text-xs text-stone-400">{c.course_id} · {c.slug}</p></div></div></td>
                 <td className="p-3">{c.language_name}</td>
                 <td className="p-3"><Pill>{c.course_type.replace("_", " ")}</Pill></td>
                 <td className="p-3">{c.lesson_count}</td>

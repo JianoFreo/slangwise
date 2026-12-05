@@ -66,7 +66,7 @@ export default function RoleShell<T extends string>({
         </nav>
         <div className="border-t border-stone-200/80 p-3">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-700 text-xs font-semibold text-white">{initials(name)}</span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-brand-400 to-brand-700 text-xs font-semibold text-white">{initials(name)}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{name}</p>
               <p className="truncate text-xs text-stone-500 capitalize">{sessionStorage.getItem("role") ?? ""}</p>

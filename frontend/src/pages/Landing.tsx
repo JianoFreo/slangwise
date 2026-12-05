@@ -51,7 +51,7 @@ function Demo() {
   const pick = (x: Style) => { setAuto(false); setS(x); };
   return (
     <div className="relative">
-      <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-brand-200/60 via-brand-100/30 to-transparent blur-2xl" />
+      <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-linear-to-br from-brand-200/60 via-brand-100/30 to-transparent blur-2xl" />
       <div className="rounded-3xl border border-stone-200/80 bg-white p-5 shadow-lift sm:p-6">
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold tracking-wide text-stone-400 uppercase">Try it</p>
@@ -112,7 +112,7 @@ export default function Landing() {
               <Sparkles className="size-3.5 text-brand-600" aria-hidden />AI tutor, reviewed by native speakers
             </span>
             <h1 className="mt-5 max-w-[14ch] font-display text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-7xl">
-              Speak Filipino like a <span className="bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">local</span>.
+              Speak Filipino like a <span className="bg-linear-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">local</span>.
             </h1>
             <p className="mt-5 max-w-md text-lg text-stone-600">
               Learn the language people actually use: in chats, at work and with family. Short lessons, real conversations, honest feedback.

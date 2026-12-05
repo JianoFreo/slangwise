@@ -1,27 +1,31 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight, Briefcase, Flame, Heart, MessagesSquare, PartyPopper, Plane, Route, Sprout, Target, Trophy, Users, Vote, SlidersHorizontal } from "lucide-react";
 import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
 import { updateStoredUser } from "../../../lib/session";
-import type { Course, LearningGoal } from "../../../interface";
-import { Button, Card, ErrorNote, Loading, PageTitle, ProgressBar, cx } from "../../../components/ui";
+import type { Course, Language, LearningGoal } from "../../../interface";
+import { Button, Card, CountUp, ErrorNote, Loading, ProgressBar, cx } from "../../../components/ui";
 import Mascot from "../../../components/Mascot";
+import CourseCover from "../../../components/CourseCover";
 import CourseCard from "../components/Catalog/CourseCard";
 import { useLearner } from "../Learner";
 
-const GOALS: { value: LearningGoal; label: string; icon: string; categories: string[] }[] = [
-  { value: "family", label: "Family", icon: "👨‍👩‍👧", categories: ["culture", "relationships", "survival"] },
-  { value: "partner", label: "Jowa", icon: "💘", categories: ["relationships", "modern"] },
-  { value: "travel", label: "Travel", icon: "✈️", categories: ["survival", "culture"] },
-  { value: "work", label: "Work", icon: "💼", categories: ["work", "modern"] },
-  { value: "roots", label: "Roots", icon: "🌱", categories: ["culture", "relationships"] },
-  { value: "fun", label: "Fun", icon: "🎉", categories: ["modern", "survival"] },
+const GOALS: { value: LearningGoal; label: string; icon: ReactNode; categories: string[] }[] = [
+  { value: "family", label: "Family", icon: <Users />, categories: ["culture", "relationships", "survival"] },
+  { value: "partner", label: "Partner", icon: <Heart />, categories: ["relationships", "modern"] },
+  { value: "travel", label: "Travel", icon: <Plane />, categories: ["survival", "culture"] },
+  { value: "work", label: "Work", icon: <Briefcase />, categories: ["work", "modern"] },
+  { value: "roots", label: "Heritage", icon: <Sprout />, categories: ["culture", "relationships"] },
+  { value: "fun", label: "Just for fun", icon: <PartyPopper />, categories: ["modern", "survival"] },
 ];
 
-interface Enrollment { course_id: string; title: string; cover_emoji: string; status: string; lesson_count: number; completed_count: number; next_lesson_id: string | null }
+interface Enrollment { course_id: string; title: string; cover_emoji: string; category?: string; status: string; lesson_count: number; completed_count: number; next_lesson_id: string | null }
 
-function recommend(courses: Course[], goal: LearningGoal | null, mode: "course" | "path") {
+function recommend(courses: Course[], goal: LearningGoal | null, mode: "course" | "path", lang: string | null) {
   const cats = GOALS.find((g) => g.value === goal)?.categories ?? [];
-  const open = courses.filter((c) => c.language_status !== "coming_soon");
+  const live = courses.filter((c) => c.language_status !== "coming_soon");
+  const inLang = live.filter((c) => c.language_code === lang);
+  const open = inLang.length ? inLang : live;
   const pool = mode === "path" ? open.filter((c) => c.course_type === "full_path") : open.filter((c) => c.course_type !== "full_path");
   const list = (pool.length ? pool : open).slice();
   return list.sort((a, b) => {
@@ -30,64 +34,97 @@ function recommend(courses: Course[], goal: LearningGoal | null, mode: "course" 
   }).slice(0, 4);
 }
 
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <section className="animate-fade-up space-y-3">
+      <p className="flex items-center gap-2 font-display text-lg font-bold"><span className="grid size-6 place-items-center rounded-full bg-ink text-xs text-white">{n}</span>{title}</p>
+      {children}
+    </section>
+  );
+}
+
 function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void }) {
   const { go } = useLearner();
+  const langs = useApi<{ languages: Language[] }>("/api/public/languages");
+  const [lang, setLang] = useState<string | null>(null);
   const [goal, setGoal] = useState<LearningGoal | null>(null);
   const [mode, setMode] = useState<"course" | "path" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const recs = goal && mode ? recommend(courses, goal, mode) : [];
+  const recs = lang && goal && mode ? recommend(courses, goal, mode, lang) : [];
 
   async function finish(courseId?: string) {
     try {
-      const { data } = await api.patch("/api/learner/profile", { learning_goal: goal, onboarded: true });
+      const { data } = await api.patch("/api/learner/profile", { learning_language: lang, learning_goal: goal, onboarded: true });
       updateStoredUser(data.user);
       onDone();
       if (courseId) go("course", { id: courseId });
     } catch (e) { setError(errMsg(e)); }
   }
 
+  const choice = (on: boolean) => cx(
+    "relative flex rounded-2xl border bg-white text-left transition duration-200 active:scale-[0.98] [&_svg]:size-5",
+    on ? "border-brand-500 ring-4 ring-brand-500/15" : "border-stone-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-lift",
+  );
+
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center gap-4">
-        <Mascot size={88} mood="happy" />
+    <div className="mx-auto max-w-3xl space-y-10">
+      <div className="flex animate-fade-up items-center gap-5">
+        <Mascot size={80} mood="happy" />
         <div>
-          <h1 className="font-display text-3xl font-bold">Uy, welcome!</h1>
-          <p className="text-stone-600">Ako si Tarsi. Bakit gusto mong matuto?</p>
+          <h1 className="font-display text-3xl font-bold sm:text-4xl">Welcome to Slangwise</h1>
+          <p className="mt-1 text-stone-500">Three quick questions and we'll find your first lesson.</p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {GOALS.map((g) => (
-          <button key={g.value} onClick={() => setGoal(g.value)} aria-pressed={goal === g.value}
-            className={cx("flex min-h-24 flex-col items-center justify-center gap-1 rounded-3xl border-2 bg-white p-3 font-semibold transition",
-              goal === g.value ? "border-brand-600 bg-rose-50" : "border-stone-200 hover:border-stone-400")}>
-            <span className="text-3xl" aria-hidden>{g.icon}</span>{g.label}
-          </button>
-        ))}
-      </div>
-      {goal && (
-        <div className="animate-pop space-y-3">
-          <p className="font-display text-xl font-bold">Paano mo gustong mag-aral?</p>
+      <Step n={1} title="What language are you learning?">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(langs.data?.languages ?? []).map((l) => {
+            const soon = l.status === "coming_soon";
+            return (
+              <button key={l.language_code} disabled={soon} onClick={() => setLang(l.language_code)} aria-pressed={lang === l.language_code}
+                className={cx(choice(lang === l.language_code), "flex-col items-start p-4", soon && "cursor-not-allowed opacity-50 hover:translate-y-0 hover:shadow-none")}>
+                <span className="font-semibold">{l.name}{soon && <span className="ml-2 text-xs font-medium text-stone-500">coming soon</span>}</span>
+                <span className="text-sm text-stone-500">{l.region}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Step>
+      {lang && <Step n={2} title="Why are you learning?">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {GOALS.map((g) => (
+            <button key={g.value} onClick={() => setGoal(g.value)} aria-pressed={goal === g.value} className={cx(choice(goal === g.value), "items-center gap-3 p-4 font-medium")}>
+              <span className={cx("grid size-10 place-items-center rounded-xl transition", goal === g.value ? "bg-brand-600 text-white" : "bg-stone-100 text-stone-600")}>{g.icon}</span>
+              {g.label}
+            </button>
+          ))}
+        </div>
+      </Step>}
+      {lang && goal && (
+        <Step n={3} title="How do you want to learn?">
           <div className="grid gap-3 sm:grid-cols-2">
-            {([["course", "🎯", "Pick a specific course", "Short, focused: survive one situation."], ["path", "🛣️", "Full path", "A guided sequence of courses, start to finish."]] as const).map(([v, icon, t, d]) => (
-              <button key={v} onClick={() => setMode(v)} aria-pressed={mode === v}
-                className={cx("rounded-3xl border-2 bg-white p-4 text-left transition", mode === v ? "border-brand-600 bg-rose-50" : "border-stone-200 hover:border-stone-400")}>
-                <p className="text-lg font-semibold"><span aria-hidden>{icon}</span> {t}</p>
-                <p className="text-sm text-stone-600">{d}</p>
+            {([["course", <Target key="t" />, "One focused course", "Short and practical: handle one situation well."], ["path", <Route key="r" />, "A full path", "A guided sequence of courses, start to finish."]] as const).map(([v, icon, t, d]) => (
+              <button key={v} onClick={() => setMode(v)} aria-pressed={mode === v} className={cx(choice(mode === v), "items-start gap-3 p-5")}>
+                <span className={cx("grid size-10 shrink-0 place-items-center rounded-xl transition", mode === v ? "bg-brand-600 text-white" : "bg-stone-100 text-stone-600")}>{icon}</span>
+                <span><span className="block font-semibold">{t}</span><span className="mt-0.5 block text-sm text-stone-500">{d}</span></span>
               </button>
             ))}
           </div>
-        </div>
+        </Step>
       )}
       {recs.length > 0 && (
-        <div className="animate-pop space-y-3">
-          <p className="font-display text-xl font-bold">Recommended for you</p>
-          <div className="grid gap-3 sm:grid-cols-2">{recs.map((c) => <CourseCard key={c.course_id} course={c} onOpen={() => finish(c.course_id)} />)}</div>
-        </div>
+        <Step n={4} title="Pick your first course">
+          <div className="stagger grid gap-4 sm:grid-cols-2">{recs.map((c) => <CourseCard key={c.course_id} course={c} onOpen={() => finish(c.course_id)} />)}</div>
+        </Step>
       )}
       <ErrorNote message={error} />
-      {goal && mode && <Button variant="ghost" onClick={() => finish()}>Skip, browse all courses</Button>}
+      {lang && goal && mode && <Button variant="ghost" onClick={() => finish()}>Skip, I'll browse all courses<ArrowRight aria-hidden /></Button>}
     </div>
   );
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
 export default function HomePage() {
@@ -99,50 +136,99 @@ export default function HomePage() {
   if (!profile.user.onboarded) return <Onboarding courses={catalog.data?.courses ?? []} onDone={refreshProfile} />;
 
   const active = (enr.data?.enrollments ?? []).filter((e) => e.status === "active" && e.lesson_count > 0);
+  const [lead, ...rest] = active;
+  const catOf = (id: string) => catalog.data?.courses.find((c) => c.course_id === id)?.category;
   const { level } = profile;
+  const streak = profile.user.streak_days;
   return (
-    <div className="space-y-6">
-      <PageTitle title={`Kumusta, ${profile.user.display_name ?? profile.user.username}!`} subtitle="Tuloy-tuloy lang. Isang lesson lang today?" />
-      <Card className="flex flex-wrap items-center gap-4 bg-gradient-to-br from-amber-100 to-white">
-        <Mascot size={64} mood={profile.user.streak_days > 0 ? "happy" : "chill"} />
-        <div className="min-w-48 flex-1">
-          <p className="font-semibold">{level.name} <span className="font-semibold text-stone-500">· {profile.user.xp} XP</span></p>
-          <ProgressBar value={level.progress} tone="amber" className="mt-1" />
-          <p className="mt-1 text-xs font-bold text-stone-500">{level.next_level ? `${level.xp_to_next} XP to ${level.next_level}` : "Max level. Pinoy na Pinoy ka na!"}</p>
-        </div>
-        <div className="text-center"><p className="font-display text-3xl font-bold text-orange-600">🔥 {profile.user.streak_days}</p><p className="text-xs font-bold text-stone-500">day streak</p></div>
-      </Card>
+    <div className="space-y-8">
+      <div className="animate-fade-up">
+        <p className="text-sm font-medium text-stone-500">{greeting()}</p>
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">{profile.user.display_name ?? profile.user.username}</h1>
+      </div>
 
-      <section>
-        <h2 className="mb-3 font-display text-2xl font-bold">Continue learning</h2>
-        {active.length === 0 ? (
-          <Card className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-bold text-stone-600">Wala ka pang active course.</p>
-            <Button onClick={() => go("courses")}>Browse courses</Button>
-          </Card>
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        {/* Lead: what to do next */}
+        {lead ? (
+          <button onClick={() => go("course", { id: lead.course_id })}
+            className="group relative flex animate-fade-up flex-col overflow-hidden rounded-3xl bg-ink p-6 text-left text-white transition duration-200 hover:shadow-pop active:scale-[0.99] sm:p-8">
+            <div aria-hidden className="absolute -top-24 -right-24 size-72 rounded-full bg-brand-600/50 blur-3xl transition-transform duration-500 group-hover:scale-125" />
+            <p className="relative text-sm font-medium text-white/60">Continue where you left off</p>
+            <div className="relative mt-4 flex items-center gap-4">
+              <CourseCover category={catOf(lead.course_id)} size="lg" />
+              <h2 className="font-display text-2xl leading-tight font-bold sm:text-3xl">{lead.title}</h2>
+            </div>
+            <div className="relative mt-8 flex items-end justify-between gap-4">
+              <div className="flex-1">
+                <div className="mb-2 flex justify-between text-sm text-white/70"><span>{lead.completed_count} of {lead.lesson_count} lessons</span><span className="tabular-nums">{Math.round((lead.completed_count / lead.lesson_count) * 100)}%</span></div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand-400 transition-[width] duration-700" style={{ width: `${(lead.completed_count / lead.lesson_count) * 100}%` }} /></div>
+              </div>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-transform group-hover:translate-x-1"><ArrowRight className="size-5" aria-hidden /></span>
+            </div>
+          </button>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {active.map((e) => (
-              <Card key={e.course_id} className="flex items-center gap-3">
-                <span className="text-4xl" aria-hidden>{e.cover_emoji}</span>
+          <div className="flex animate-fade-up flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-6 text-white sm:p-8">
+            <div>
+              <p className="text-sm font-medium text-white/60">Nothing in progress</p>
+              <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Start your first course</h2>
+            </div>
+            <Button variant="secondary" onClick={() => go("courses")}>Browse courses<ArrowRight aria-hidden /></Button>
+          </div>
+        )}
+
+        {/* Stats */}
+        <div className="grid animate-fade-up grid-cols-2 gap-4 [animation-delay:80ms] lg:grid-cols-1">
+          <Card className="flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-stone-500">Streak</p>
+              <Flame aria-hidden className={cx("size-5", streak > 0 ? "text-orange-500" : "text-stone-300")} />
+            </div>
+            <p className="mt-3 font-display text-4xl font-bold"><CountUp value={streak} /><span className="ml-1 text-base font-medium text-stone-400">{streak === 1 ? "day" : "days"}</span></p>
+            <div className="mt-3 flex gap-1" aria-hidden>
+              {Array.from({ length: 7 }, (_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < Math.min(7, streak) ? "bg-orange-400" : "bg-stone-200")} />)}
+            </div>
+          </Card>
+          <Card className="flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-stone-500">{level.name}</p>
+              <Trophy aria-hidden className="size-5 text-amber-500" />
+            </div>
+            <p className="mt-3 font-display text-4xl font-bold"><CountUp value={profile.user.xp} /><span className="ml-1 text-base font-medium text-stone-400">XP</span></p>
+            <ProgressBar value={level.progress} tone="brand" className="mt-3 h-1.5" />
+            <p className="mt-1.5 text-xs text-stone-500">{level.next_level ? `${level.xp_to_next} XP to ${level.next_level}` : "Max level reached"}</p>
+          </Card>
+        </div>
+      </div>
+
+      {rest.length > 0 && (
+        <section>
+          <h2 className="mb-3 font-display text-xl font-bold">Also in progress</h2>
+          <div className="stagger grid gap-3 sm:grid-cols-2">
+            {rest.map((e) => (
+              <Card key={e.course_id} interactive onClick={() => go("course", { id: e.course_id })} className="flex items-center gap-4 p-4">
+                <CourseCover category={catOf(e.course_id)} />
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{e.title}</p>
-                  <ProgressBar value={e.completed_count / e.lesson_count} className="mt-1" />
-                  <p className="mt-1 text-xs font-bold text-stone-500">{e.completed_count}/{e.lesson_count} lessons</p>
+                  <p className="truncate font-semibold">{e.title}</p>
+                  <ProgressBar value={e.completed_count / e.lesson_count} className="mt-2 h-1.5" />
+                  <p className="mt-1 text-xs text-stone-500 tabular-nums">{e.completed_count}/{e.lesson_count} lessons</p>
                 </div>
-                <Button size="sm" onClick={() => go("course", { id: e.course_id })}>Tuloy</Button>
+                <ArrowRight className="size-5 text-stone-300" aria-hidden />
               </Card>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        {([["studio", "🎛️", "Translator Studio", "Dial the register and the spelling."], ["chat", "💬", "Chat with a persona", "Practice with Tita Baby, Kuya Driver..."], ["tama-ba", "🗳️", "Tama ba?", "Vote on which one sounds real."]] as const).map(([p, icon, t, d]) => (
-          <button key={p} onClick={() => go(p)} className="rounded-3xl border-2 border-stone-200 bg-white p-4 text-left transition hover:border-brand-600">
-            <p className="text-2xl" aria-hidden>{icon}</p><p className="font-semibold">{t}</p><p className="text-sm text-stone-600">{d}</p>
-          </button>
-        ))}
+      <section>
+        <h2 className="mb-3 font-display text-xl font-bold">Practice</h2>
+        <div className="stagger grid gap-3 sm:grid-cols-3">
+          {([["studio", <SlidersHorizontal key="s" />, "Translator Studio", "Rewrite any sentence in a different tone or style."], ["chat", <MessagesSquare key="c" />, "Conversation practice", "Chat with AI characters and get feedback."], ["tama-ba", <Vote key="v" />, "Which sounds right?", "Vote on the more natural phrasing."]] as const).map(([p, icon, t, d]) => (
+            <button key={p} onClick={() => go(p)} className="group flex items-start gap-3 rounded-2xl border border-stone-200/80 bg-white p-4 text-left shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.98]">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white [&_svg]:size-5">{icon}</span>
+              <span className="min-w-0"><span className="block font-semibold">{t}</span><span className="mt-0.5 block text-sm text-stone-500">{d}</span></span>
+            </button>
+          ))}
+        </div>
       </section>
     </div>
   );

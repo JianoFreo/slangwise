@@ -1,3 +1,6 @@
+import CourseCover from "../../../components/CourseCover";
+import { AlertTriangle, ArrowLeft, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
@@ -49,7 +52,7 @@ function LessonSettings({ lesson, units, personas, onSaved, onDeleted }: {
       <Field label="Unit">
         <Select value={lesson.unit_id} onChange={(e) => move(e.target.value)}>{units.map((u) => <option key={u.unit_id} value={u.unit_id}>{u.title}</option>)}</Select>
       </Field>
-      <label className="flex items-center gap-2 font-bold sm:col-span-2">
+      <label className="flex items-center gap-2 font-semibold sm:col-span-2">
         <input type="checkbox" className="h-5 w-5" checked={v.is_boss} onChange={(e) => setV({ ...v, is_boss: e.target.checked })} /> Boss lesson (persona chat, graded by AI)
       </label>
       {v.is_boss && (
@@ -57,7 +60,7 @@ function LessonSettings({ lesson, units, personas, onSaved, onDeleted }: {
           <Field label="Boss persona">
             <Select value={v.boss_persona_id} onChange={(e) => setV({ ...v, boss_persona_id: e.target.value })}>
               <option value="">Pick a persona…</option>
-              {personas.map((p) => <option key={p.persona_id} value={p.persona_id}>{p.avatar_emoji} {p.name} ({p.language_code})</option>)}
+              {personas.map((p) => <option key={p.persona_id} value={p.persona_id}>{p.name} ({p.language_code})</option>)}
             </Select>
           </Field>
           <Field label="Pass score (Tunog Tao)"><Input type="number" min={1} max={100} value={v.boss_pass_score} onChange={(e) => setV({ ...v, boss_pass_score: Number(e.target.value) })} /></Field>
@@ -110,24 +113,24 @@ export default function CourseEditorPage({ courseId, onBack }: { courseId: strin
 
   return (
     <div className="space-y-4">
-      <button onClick={onBack} className="text-sm font-bold text-stone-500 hover:underline">← Courses</button>
+      <button onClick={onBack} className="group inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-ink"><ArrowLeft className="size-4 transition group-hover:-translate-x-0.5" aria-hidden />Courses</button>
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-5xl" aria-hidden>{course.cover_emoji}</span>
+            <CourseCover category={course.category} size="lg" />
             <div>
-              <h1 className="font-display text-3xl font-bold leading-tight">{course.title}</h1>
+              <h1 className="font-display text-3xl font-semibold leading-tight">{course.title}</h1>
               <div className="mt-1 flex flex-wrap gap-1.5"><StatusPill status={course.status} /><Pill>v{course.version}</Pill><Pill tone="brand">{course.language_name}</Pill><Pill>{course.course_type.replace("_", " ")}</Pill><Pill>{course.course_id}</Pill></div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setEditingCourse(true)}>✏️ Details</Button>
+            <Button size="sm" variant="ghost" onClick={() => setEditingCourse(true)}><Pencil aria-hidden />Details</Button>
             {(NEXT_STATUS[course.status] ?? []).map((s) => <Button key={s.status} size="sm" variant={s.variant} onClick={() => setStatus(s.status)}>{s.label}</Button>)}
             {course.status === "draft" && <Button size="sm" variant="danger" onClick={() => { if (confirm("Delete this course permanently?")) act(() => api.delete(`/api/admin/courses/${courseId}`)).then(onBack); }}>Delete</Button>}
           </div>
         </div>
         {problems.length > 0 && (
-          <div className="mt-3 rounded-2xl bg-amber-100 p-3 text-sm"><p className="font-semibold">Not ready to publish:</p><ul className="ml-5 list-disc">{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
+          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><p className="flex items-center gap-1.5 font-semibold"><AlertTriangle className="size-4" aria-hidden />Not ready to publish:</p><ul className="ml-5 list-disc">{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
         )}
         <div className="mt-3"><ErrorNote message={actionError} /></div>
       </Card>
@@ -138,7 +141,7 @@ export default function CourseEditorPage({ courseId, onBack }: { courseId: strin
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           {/* ---- tree ---- */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between"><h2 className="font-display text-xl font-bold">Units & lessons</h2>
+            <div className="flex items-center justify-between"><h2 className="font-display text-xl font-semibold">Units & lessons</h2>
               <AiLessonDraftButton course={course} onDone={reload} /></div>
             <DragList
               items={course.units} getId={(u) => u.unit_id}
@@ -149,11 +152,11 @@ export default function CourseEditorPage({ courseId, onBack }: { courseId: strin
                     {handle}
                     <div className="min-w-0 flex-1">
                       <input aria-label="Unit title" defaultValue={u.title} onBlur={(e) => e.target.value !== u.title && act(() => api.patch(`/api/admin/units/${u.unit_id}`, { title: e.target.value }))}
-                        className="w-full rounded-lg bg-transparent px-1 font-semibold outline-none focus:bg-amber-50" />
+                        className="w-full rounded-lg bg-transparent px-1 font-semibold outline-none focus:bg-stone-50" />
                       <input aria-label="Situation" placeholder="Situation (e.g. Jeepney)" defaultValue={u.situation ?? ""} onBlur={(e) => e.target.value !== (u.situation ?? "") && act(() => api.patch(`/api/admin/units/${u.unit_id}`, { situation: e.target.value || null }))}
-                        className="w-full rounded-lg bg-transparent px-1 text-xs text-stone-500 outline-none focus:bg-amber-50" />
+                        className="w-full rounded-lg bg-transparent px-1 text-xs text-stone-500 outline-none focus:bg-stone-50" />
                     </div>
-                    <Button size="sm" variant="ghost" aria-label="Delete unit" onClick={() => confirm(`Delete unit "${u.title}" and all its lessons?`) && act(() => api.delete(`/api/admin/units/${u.unit_id}`))}>🗑️</Button>
+                    <Button size="sm" variant="ghost" aria-label="Delete unit" onClick={() => confirm(`Delete unit "${u.title}" and all its lessons?`) && act(() => api.delete(`/api/admin/units/${u.unit_id}`))}><Trash2 className="text-rose-600" aria-hidden /></Button>
                   </div>
                   <DragList
                     className="mt-2 pl-4"
@@ -161,8 +164,8 @@ export default function CourseEditorPage({ courseId, onBack }: { courseId: strin
                     onReorder={(ids) => act(() => api.put(`/api/admin/units/${u.unit_id}/lessons/order`, { ids }))}
                     render={(l, h) => (
                       <div onClick={() => setSelected(l.lesson_id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setSelected(l.lesson_id)}
-                        className={cx("flex cursor-pointer items-center gap-2 rounded-xl border-2 px-2 py-1.5 text-sm", selected === l.lesson_id ? "border-brand-600 bg-rose-50" : "border-stone-200 bg-white hover:border-stone-400")}>
-                        {h}<span className="flex-1 font-bold">{l.is_boss ? "🥊 " : ""}{l.title}</span><span className="text-xs text-stone-400">{l.is_boss ? "boss" : `${l.exercises.length} ex`}</span>
+                        className={cx("flex cursor-pointer items-center gap-2 rounded-xl border px-2 py-1.5 text-sm", selected === l.lesson_id ? "border-brand-500 bg-brand-50 ring-2 ring-brand-500/15" : "border-stone-200 bg-white hover:border-stone-300")}>
+                        {h}<span className="flex-1 font-semibold">{l.title}</span><span className="text-xs text-stone-400">{l.is_boss ? "boss" : `${l.exercises.length} ex`}</span>
                       </div>
                     )}
                   />
@@ -190,7 +193,7 @@ export default function CourseEditorPage({ courseId, onBack }: { courseId: strin
                 {!lesson.is_boss && (
                   <Card>
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-display text-xl font-bold">Exercises</h3>
+                      <h3 className="font-display text-xl font-semibold">Exercises</h3>
                       <div className="flex flex-wrap gap-2">
                         <AiExercisesButton lessonId={lesson.lesson_id} languageCode={course.language_code} onDone={reload} />
                         <Button size="sm" onClick={() => setExerciseModal({ exercise: null })}>+ Exercise</Button>
@@ -201,14 +204,14 @@ export default function CourseEditorPage({ courseId, onBack }: { courseId: strin
                         items={lesson.exercises} getId={(e) => e.exercise_id}
                         onReorder={(ids) => act(() => api.put(`/api/admin/lessons/${lesson.lesson_id}/exercises/order`, { ids }))}
                         render={(ex, h) => (
-                          <div className="flex items-start gap-2 rounded-xl border-2 border-stone-200 bg-white p-2">
+                          <div className="flex items-start gap-2 rounded-xl border border-stone-200 bg-white p-2">
                             {h}
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap gap-1"><Pill tone="brand">{typeLabel(ex.type)}</Pill>{ex.ai_graded && <Pill tone="amber">AI graded</Pill>}{ex.linked_entry_ids.length > 0 && <Pill>{ex.linked_entry_ids.length} entries</Pill>}</div>
                               <p className="mt-1 text-sm font-semibold">{ex.prompt}</p>
                             </div>
                             <Button size="sm" variant="ghost" onClick={() => setExerciseModal({ exercise: ex })}>Edit</Button>
-                            <Button size="sm" variant="ghost" aria-label="Delete exercise" onClick={() => confirm("Delete exercise?") && act(() => api.delete(`/api/admin/exercises/${ex.exercise_id}`))}>🗑️</Button>
+                            <Button size="sm" variant="ghost" aria-label="Delete exercise" onClick={() => confirm("Delete exercise?") && act(() => api.delete(`/api/admin/exercises/${ex.exercise_id}`))}><Trash2 className="text-rose-600" aria-hidden /></Button>
                           </div>
                         )}
                       />

@@ -12,6 +12,20 @@
   --color-brand-700: #5535d0;
   --color-brand-800: #462ca9;
   --color-brand-900: #3b2887;
+  /* Legacy names kept as aliases so older markup still renders in the new palette */
+  --color-jeep-500: var(--color-brand-600);
+  --color-jeep-600: var(--color-brand-700);
+  --color-jeep-700: var(--color-brand-800);
+  --color-sun-50: var(--color-amber-50);
+  --color-sun-100: var(--color-amber-100);
+  --color-sun-200: var(--color-amber-200);
+  --color-sun-300: var(--color-amber-300);
+  --color-sun-400: var(--color-amber-400);
+  --color-sun-500: var(--color-amber-500);
+  --color-sun-600: var(--color-amber-600);
+  --color-banig-500: var(--color-emerald-500);
+  --color-banig-600: var(--color-emerald-600);
+
   --color-ink: #18181b;
   --color-paper: #f8f8fa;
 

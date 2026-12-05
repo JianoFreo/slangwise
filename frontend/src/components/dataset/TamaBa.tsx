@@ -44,12 +44,12 @@ export default function TamaBa({ weightNote }: { weightNote?: string }) {
       <div className="text-center">
         <p className="text-xs font-semibold uppercase text-stone-500">{pair.language_name} · you've voted {myVotes}×</p>
         <p className="mt-1 text-stone-600">How would a real person say:</p>
-        <p className="font-display text-2xl font-bold">“{pair.prompt_en}”</p>
+        <p className="font-display text-2xl font-semibold">“{pair.prompt_en}”</p>
       </div>
       <div className="grid gap-3">
         {options.map((o) => (
           <button key={o.key} disabled={!!voted || busy} onClick={() => vote(o.key)}
-            className={cx("relative overflow-hidden rounded-3xl border-2 bg-white p-4 text-left text-lg font-bold transition",
+            className={cx("relative overflow-hidden rounded-2xl border bg-white p-4 text-left text-lg font-semibold transition",
               !voted && "border-stone-200 hover:-translate-y-0.5 hover:border-brand-500",
               voted && (voted.choice === o.key ? "border-brand-500" : "border-stone-200"))}>
             {voted && <span className="absolute inset-y-0 left-0 bg-brand-100 transition-all duration-700" style={{ width: `${pct(o.key)}%` }} aria-hidden />}
@@ -66,10 +66,10 @@ export default function TamaBa({ weightNote }: { weightNote?: string }) {
       <ErrorNote message={error} />
       {voted && (
         <Card className="animate-pop space-y-2 text-center">
-          <p className="font-bold">{voted.tally.voters} {voted.tally.voters === 1 ? "person has" : "people have"} voted. Both OK: {pct("both_ok")}% · Neither: {pct("neither")}%</p>
+          <p className="font-semibold">{voted.tally.voters} {voted.tally.voters === 1 ? "person has" : "people have"} voted. Both OK: {pct("both_ok")}% · Neither: {pct("neither")}%</p>
           {voted.badges.map((b) => <p key={b.badge_code} className="font-semibold text-amber-700">{b.emoji} New badge: {b.name}!</p>)}
           {weightNote && <p className="text-xs text-stone-500">{weightNote}</p>}
-          <Button onClick={next}>Next pair →</Button>
+          <Button onClick={next}>Next pair</Button>
         </Card>
       )}
     </div>

@@ -69,10 +69,10 @@ export default function ImportsPage() {
     <div className="space-y-4">
       <PageTitle title="Import & export" subtitle="Imported rows always land in the review queue first. Exports contain approved data only." />
       <ErrorNote message={error} />
-      {done && <Card className="border-emerald-500 bg-emerald-50 font-bold">{done}</Card>}
+      {done && <Card className="border-emerald-500 bg-emerald-50 font-semibold">{done}</Card>}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="space-y-3">
-          <h2 className="font-display text-xl font-bold">Import</h2>
+          <h2 className="font-display text-xl font-semibold">Import</h2>
           <input type="file" accept=".csv,.json,.jsonl" aria-label="Choose file" onChange={(e) => pick(e.target.files?.[0])}
             className="block w-full text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-amber-400 file:px-4 file:py-2 file:font-semibold" />
           <Field label="Default language (for rows without language_code)">
@@ -87,7 +87,7 @@ export default function ImportsPage() {
           <p className="text-xs text-stone-500">Columns: language_code, text, standard_form, meaning_en, register, spelling_style, category, context, tags (separated by |), slang_status. JSON: an array of objects or one object per line.</p>
         </Card>
         <Card className="space-y-3">
-          <h2 className="font-display text-xl font-bold">Export approved data</h2>
+          <h2 className="font-display text-xl font-semibold">Export approved data</h2>
           <Field label="Language">
             <Select value={exportLang} onChange={(e) => setExportLang(e.target.value)}>
               <option value="">All languages</option>{languages.map((l) => <option key={l.language_code} value={l.language_code}>{l.name}</option>)}
@@ -103,14 +103,14 @@ export default function ImportsPage() {
       {preview && (
         <Card className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-xl font-bold">Preview: {file?.filename}</h2>
+            <h2 className="font-display text-xl font-semibold">Preview: {file?.filename}</h2>
             <Pill tone="emerald">{preview.valid_count} valid</Pill>
             <Pill tone={preview.errors.length ? "rose" : "stone"}>{preview.row_count - preview.valid_count} with problems</Pill>
           </div>
           {preview.errors.length > 0 && (
-            <div className="max-h-64 overflow-y-auto rounded-2xl border-2 border-rose-100">
+            <div className="max-h-64 overflow-y-auto rounded-2xl border border-rose-100">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-rose-50 text-left text-xs uppercase text-stone-500"><tr><th className="p-2">Row</th><th className="p-2">Problem</th></tr></thead>
+                <thead className="sticky top-0 bg-rose-50 text-left text-xs font-medium text-stone-500"><tr><th className="p-2">Row</th><th className="p-2">Problem</th></tr></thead>
                 <tbody>{preview.errors.map((e, i) => <tr key={i} className="border-t border-rose-100"><td className="p-2 font-mono">{e.row}</td><td className="p-2">{e.message}</td></tr>)}</tbody>
               </table>
             </div>
@@ -119,8 +119,8 @@ export default function ImportsPage() {
             <div className="overflow-x-auto">
               <p className="mb-1 text-xs font-semibold uppercase text-stone-500">First valid rows</p>
               <table className="w-full text-sm">
-                <thead className="text-left text-xs uppercase text-stone-500"><tr><th className="p-1">Lang</th><th className="p-1">Text</th><th className="p-1">Meaning</th><th className="p-1">Category</th></tr></thead>
-                <tbody>{preview.sample.map((r, i) => <tr key={i} className="border-t border-stone-100"><td className="p-1 font-mono text-xs">{String(r.language_code)}</td><td className="p-1 font-bold">{String(r.text)}</td><td className="p-1">{String(r.meaning_en ?? "")}</td><td className="p-1">{String(r.category)}</td></tr>)}</tbody>
+                <thead className="text-left text-xs font-medium text-stone-500"><tr><th className="p-1">Lang</th><th className="p-1">Text</th><th className="p-1">Meaning</th><th className="p-1">Category</th></tr></thead>
+                <tbody>{preview.sample.map((r, i) => <tr key={i} className="border-t border-stone-100"><td className="p-1 font-mono text-xs">{String(r.language_code)}</td><td className="p-1 font-semibold">{String(r.text)}</td><td className="p-1">{String(r.meaning_en ?? "")}</td><td className="p-1">{String(r.category)}</td></tr>)}</tbody>
               </table>
             </div>
           )}
@@ -129,17 +129,17 @@ export default function ImportsPage() {
       )}
 
       <section>
-        <h2 className="mb-2 font-display text-xl font-bold">Import history</h2>
+        <h2 className="mb-2 font-display text-xl font-semibold">Import history</h2>
         {history.loading ? <Loading /> : (
-          <div className="overflow-x-auto rounded-3xl border-2 border-stone-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
             <table className="w-full min-w-[600px] text-sm">
-              <thead className="bg-stone-50 text-left text-xs uppercase text-stone-500"><tr><th className="p-2">Import</th><th className="p-2">File</th><th className="p-2">Rows</th><th className="p-2">Accepted</th><th className="p-2">Rejected</th><th className="p-2">Approved since</th><th className="p-2">By</th></tr></thead>
+              <thead className="bg-stone-50 text-left text-xs font-medium text-stone-500"><tr><th className="p-2">Import</th><th className="p-2">File</th><th className="p-2">Rows</th><th className="p-2">Accepted</th><th className="p-2">Rejected</th><th className="p-2">Approved since</th><th className="p-2">By</th></tr></thead>
               <tbody>
                 {(history.data?.imports ?? []).map((i) => (
                   <tr key={i.import_id} className="border-t border-stone-100">
                     <td className="p-2 font-mono text-xs">{i.import_id}<br /><span className="text-stone-400">{new Date(i.created_at).toLocaleString()}</span></td>
                     <td className="p-2">{i.filename}</td><td className="p-2">{i.row_count}</td>
-                    <td className="p-2 font-bold text-emerald-600">{i.accepted_count}</td><td className="p-2 text-brand-700">{i.rejected_count}</td>
+                    <td className="p-2 font-semibold text-emerald-600">{i.accepted_count}</td><td className="p-2 text-brand-700">{i.rejected_count}</td>
                     <td className="p-2">{i.approved_since}</td><td className="p-2">{i.imported_by_name}</td>
                   </tr>
                 ))}

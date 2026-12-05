@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useState } from "react";
 import { api, errMsg } from "../../../../lib/axios";
 import type { AttemptResult, Exercise, ExerciseContent, ExerciseType } from "../../../../interface";
@@ -14,7 +15,7 @@ const HINTS: Record<ExerciseType, string> = {
   fill_particle: "Sentence with ___ where the particle goes; options are particles.",
   decode_text: "Prompt shows a textspeak/slang message; options are possible meanings.",
   hidden_meaning: "Prompt sets the scene; options are what the speaker really means.",
-  pick_the_laugh: "Options are laughs (haha, hehe, HAHAHA, HSHAHSHA, 😭)...",
+  pick_the_laugh: "Options are laughs (haha, hehe, HAHAHA, HSHAHSHA, crying-laughing)...",
   listen_and_choose: "Speak text is read aloud with the browser voice; options are meanings.",
   reply_to_gc: "Add the group chat messages; options are possible replies.",
   fix_the_textbook: "Learner rewrites the textbook line casually. Accepted variants are checked first, then AI grades.",
@@ -82,7 +83,7 @@ export default function ExerciseEditor({ lessonId, languageCode, exercise, onSav
                 <div key={i} className="flex gap-2">
                   <Input className="w-32" placeholder="From" value={m.from} onChange={(e) => set({ gc_messages: (c.gc_messages ?? []).map((x, j) => (j === i ? { ...x, from: e.target.value } : x)) })} />
                   <Input placeholder="Message" value={m.text} onChange={(e) => set({ gc_messages: (c.gc_messages ?? []).map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} />
-                  <Button variant="ghost" size="sm" onClick={() => set({ gc_messages: (c.gc_messages ?? []).filter((_, j) => j !== i) })} aria-label="Remove message">✕</Button>
+                  <Button variant="ghost" size="sm" onClick={() => set({ gc_messages: (c.gc_messages ?? []).filter((_, j) => j !== i) })} aria-label="Remove message"><X aria-hidden /></Button>
                 </div>
               ))}
               <Button variant="secondary" size="sm" onClick={() => set({ gc_messages: [...(c.gc_messages ?? []), { from: "", text: "" }] })}>+ Message</Button>
@@ -103,7 +104,7 @@ export default function ExerciseEditor({ lessonId, languageCode, exercise, onSav
                     const next = [...options]; const was = next[i]; next[i] = e.target.value;
                     set({ options: next, answer: c.answer === was ? e.target.value : c.answer });
                   }} />
-                  <Button variant="ghost" size="sm" disabled={options.length <= 2} onClick={() => set({ options: options.filter((_, j) => j !== i), answer: c.answer === o ? undefined : c.answer })} aria-label="Remove option">✕</Button>
+                  <Button variant="ghost" size="sm" disabled={options.length <= 2} onClick={() => set({ options: options.filter((_, j) => j !== i), answer: c.answer === o ? undefined : c.answer })} aria-label="Remove option"><X aria-hidden /></Button>
                 </div>
               ))}
               {options.length < 6 && <Button variant="secondary" size="sm" onClick={() => set({ options: [...options, ""] })}>+ Option</Button>}
@@ -136,7 +137,7 @@ export default function ExerciseEditor({ lessonId, languageCode, exercise, onSav
             exercise={{ exercise_id: exercise?.exercise_id ?? "preview", type, prompt: prompt || "Your prompt here", content: c }}
             onSubmit={previewCheck} result={preview} languageCode={languageCode}
           />
-          {preview && <Button variant="ghost" size="sm" className="mt-3" onClick={() => { setPreview(null); setPreviewKey((k) => k + 1); }}>↺ Reset preview</Button>}
+          {preview && <Button variant="ghost" size="sm" className="mt-3" onClick={() => { setPreview(null); setPreviewKey((k) => k + 1); }}>Reset preview</Button>}
         </Card>
       </div>
     </div>

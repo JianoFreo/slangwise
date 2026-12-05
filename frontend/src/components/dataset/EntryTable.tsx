@@ -82,16 +82,16 @@ export default function EntryTable({ languages, isAdmin, mine = false, reloadKey
 
       {isAdmin && selected.size > 0 && (
         <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-ink p-2 pl-4 text-white shadow-lg">
-          <span className="font-bold">{selected.size} selected</span>
+          <span className="font-semibold">{selected.size} selected</span>
           {BULK.map((b) => <Button key={b.action} size="sm" variant={b.variant} loading={bulkBusy === b.action} onClick={() => bulk(b.action)}>{b.label}</Button>)}
           <button onClick={() => setSelected(new Set())} className="ml-auto px-2 text-sm text-stone-300 hover:text-white">Clear</button>
         </div>
       )}
       <ErrorNote message={error} onRetry={load} />
       {loading ? <Loading /> : rows.length === 0 ? <Empty title="No entries match">Try different filters.</Empty> : (
-        <div className="overflow-x-auto rounded-3xl border-2 border-stone-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
           <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-stone-50 text-left text-xs uppercase text-stone-500">
+            <thead className="bg-stone-50 text-left text-xs font-medium text-stone-500">
               <tr>
                 {isAdmin && <th className="w-8 p-2"><input type="checkbox" aria-label="Select all" checked={selected.size === rows.length} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.entry_id)) : new Set())} /></th>}
                 <th className="p-2">Text</th><th className="p-2">Meaning</th><th className="p-2">Lang</th><th className="p-2">Style</th><th className="p-2">Status</th><th className="p-2" />
@@ -102,7 +102,7 @@ export default function EntryTable({ languages, isAdmin, mine = false, reloadKey
                 <tr key={e.entry_id} className={cx("border-t border-stone-100 align-top", selected.has(e.entry_id) && "bg-amber-50")}>
                   {isAdmin && <td className="p-2"><input type="checkbox" aria-label={`Select ${e.text}`} checked={selected.has(e.entry_id)} onChange={() => toggle(e.entry_id)} /></td>}
                   <td className="p-2">
-                    <p className="font-bold">{e.text}</p>
+                    <p className="font-semibold">{e.text}</p>
                     {e.standard_form && e.standard_form !== e.text && <p className="text-xs text-stone-500">{e.standard_form}</p>}
                     <div className="mt-1 flex flex-wrap gap-1">
                       <Pill>{e.category.replace(/_/g, " ")}</Pill>
@@ -132,7 +132,7 @@ export default function EntryTable({ languages, isAdmin, mine = false, reloadKey
         </div>
       )}
       <div className="flex items-center justify-between text-sm">
-        <span className="text-stone-500">{total ? `${offset + 1}–${Math.min(offset + PAGE, total)} of ${total}` : ""}</span>
+        <span className="text-stone-500">{total ? `${offset + 1}-${Math.min(offset + PAGE, total)} of ${total}` : ""}</span>
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Prev</Button>
           <Button size="sm" variant="secondary" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>Next</Button>

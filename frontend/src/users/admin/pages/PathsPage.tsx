@@ -1,3 +1,5 @@
+import CourseCover from "../../../components/CourseCover";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
@@ -37,26 +39,26 @@ export default function PathsPage({ onOpen }: { onOpen: (id: string) => void }) 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className="space-y-3">
             <Select aria-label="Path" value={pathId} onChange={(e) => setPathId(e.target.value)}>{paths.map((p) => <option key={p.course_id} value={p.course_id}>{p.cover_emoji} {p.title} ({p.status})</option>)}</Select>
-            <p className="text-sm font-bold text-stone-500">Drag to set the order learners follow.</p>
+            <p className="text-sm font-semibold text-stone-500">Drag to set the order learners follow.</p>
             {!ids.length ? <p className="text-sm text-stone-500">No courses in this path yet. Add some from the right.</p> : (
               <DragList items={ids} getId={(x) => x} onReorder={setIds} render={(id, h) => (
-                <div className="flex items-center gap-2 rounded-xl border-2 border-stone-200 bg-white p-2">
-                  {h}<span className="text-xl">{byId[id]?.cover_emoji}</span><span className="flex-1 font-bold">{byId[id]?.title ?? id}</span>
+                <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-2">
+                  {h}<CourseCover category={byId[id]?.category} size="sm" /><span className="flex-1 font-semibold">{byId[id]?.title ?? id}</span>
                   {byId[id] && <StatusPill status={byId[id].status} />}
-                  <Button size="sm" variant="ghost" onClick={() => setIds(ids.filter((x) => x !== id))} aria-label="Remove">✕</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setIds(ids.filter((x) => x !== id))} aria-label="Remove"><X aria-hidden /></Button>
                 </div>
               )} />
             )}
             <div className="flex gap-2"><Button loading={busy} onClick={save}>Save order</Button><Button variant="ghost" onClick={() => onOpen(pathId)}>Open path settings</Button></div>
-            {msg && <p className="text-sm font-bold text-emerald-600">{msg}</p>}
+            {msg && <p className="text-sm font-semibold text-emerald-600">{msg}</p>}
             <ErrorNote message={err} />
           </Card>
           <Card>
             <h2 className="mb-2 font-semibold">Available courses</h2>
             <ul className="space-y-2">
               {others.filter((c) => !ids.includes(c.course_id)).map((c) => (
-                <li key={c.course_id} className="flex items-center gap-2 rounded-xl border-2 border-stone-200 p-2">
-                  <span className="text-xl">{c.cover_emoji}</span><span className="flex-1 font-bold">{c.title}</span><StatusPill status={c.status} />
+                <li key={c.course_id} className="flex items-center gap-2 rounded-xl border border-stone-200 p-2">
+                  <CourseCover category={c.category} size="sm" /><span className="flex-1 font-semibold">{c.title}</span><StatusPill status={c.status} />
                   <Button size="sm" variant="secondary" onClick={() => setIds([...ids, c.course_id])}>Add</Button>
                 </li>
               ))}

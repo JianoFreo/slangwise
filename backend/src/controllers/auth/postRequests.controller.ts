@@ -14,7 +14,7 @@ import {
 } from "./dto/auth.dto.js";
 
 export const SAFE_USER_COLUMNS = `user_id, username, email, display_name, role, account_status, home_language,
-  learning_goal, xp, streak_days, last_active_date::text, contributor_languages, onboarded`;
+  learning_language, learning_goal, xp, streak_days, last_active_date::text, contributor_languages, onboarded`;
 
 const sign = (user_id: string) =>
   jwt.sign({ user_id }, ENV.JWT_SECRET, {
