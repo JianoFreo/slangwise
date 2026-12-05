@@ -41,28 +41,105 @@ Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-sp
 
 ---
 
-## Features
+## About the project
 
-- **Onboarding.** Pick the language you're learning, your goal, and how you want to learn.
-- **Lessons and exercises.** Earn XP and streaks. Each course ends with a final chat that awards a certificate.
-- **AI chat partners (personas).** Every reply gets a "tunog tao" (sounds human) score and tips.
-- **Translator Studio.** Switches between formal, casual, Taglish and text-speak styles, guided by retrieval over the dataset (trigram + pgvector embeddings).
-- **Tama ba? voting.** Learners vote on which phrasing sounds more natural, and the votes feed back into the dataset.
-- **Text-to-speech.** ElevenLabs, then SapinSapin (local ONNX SpeechT5, Tagalog/Taglish), then the browser's voice.
-- **Contributor and Admin Data Studio:**
-  - dataset entries with review queue and edit history
-  - CSV import and CSV/JSONL export
-  - personas, users and activity log
+Most language apps teach **textbook Tagalog**: grammatically correct, but nobody actually talks that way. Slangwise teaches the Filipino people really use in chats, at work and with family, including Taglish, text-speak and Gen Z slang.
+
+The app is built around one idea: **sounding natural ("tunog tao")**, not just being correct. Every part of it, from lessons to AI feedback, scores and teaches how a real Filipino would say something.
+
+### How it works
+
+1. **Onboarding.** New learners pick which language they're learning (e.g. Tagalog or Bisaya), their goal (family, partner, travel, work, heritage or just for fun) and how they like to learn. Slangwise then recommends courses that fit.
+2. **Courses and lessons.** Short, situation-based lessons ("Ordering food", "Meeting the family", "Small talk at work") with exercise types built for real Filipino:
+   - **Textbook vs totoo:** spot which version people actually say.
+   - **Fix the textbook:** rewrite a stiff sentence the natural way.
+   - **Fill the particle:** add *po*, *naman*, *nga*, *kasi* and other particles.
+   - **Decode the text:** read jejemon and shortened text-speak.
+   - **Reply to the GC:** answer a group-chat message naturally.
+   - **Hidden meaning:** understand what someone really means.
+   - **Pick the laugh:** choose the reaction that fits (*HAHAHA*, *char*, *lt*…).
+   - **Listen and choose**, and **translate casually**.
+
+   Learners earn XP and keep daily streaks.
+3. **Practice chats with AI personas.** Learners chat with AI characters such as **Tita Baby**, **Kuya Driver** and **Barkada Gen Z**, each with their own scenario and personality. Every reply gets:
+   - a **tunog tao score** (0–100) for how natural it sounds,
+   - what sounded natural and what sounded too formal,
+   - a **better version** of what they wrote.
+4. **Final chat and certificate.** Each course ends with a "boss" conversation. The learner must reply a minimum number of times and reach the pass mark, scored from the AI's overall judgment plus their per-message scores. Passing awards a shareable certificate.
+5. **Translator Studio.** Type any sentence and get it in four styles: **Textbook, Casual, Texting and Gen Z**. It can also check whether your own message sounds machine-written. Answers are grounded in the phrase dataset through hybrid search (trigram similarity plus vector embeddings), so they follow real usage instead of guessing.
+6. **"Tama ba?" voting.** Learners see two ways to say the same thing and vote on which sounds more natural. Votes are weighted: contributors and admins count more than learners. The results feed back into the dataset.
+7. **Text-to-speech.** Phrases, lessons and chat replies can be played aloud. The voice comes from ElevenLabs when configured, then a local SapinSapin Tagalog/Taglish model, and finally the browser's own voice as a fallback.
+
+### Data Studio (contributors and admins)
+
+The AI is only as good as its examples, so Slangwise includes a full tool for managing the phrase dataset:
+
+- **Dataset entries:** phrase, standard form, meaning, style, region and language, with search, filters and inline editing.
+- **Review queue:** contributors submit entries and other reviewers approve them; you can't approve your own. Editing an approved entry sends it back for review.
+- **Edit history:** every change is recorded with who made it and the before/after values.
+- **Import and export:** CSV import with a preview step; CSV and JSONL export.
+- **External data:** a script that pulls Filipino phrases from Wiktionary and Tatoeba into the review queue.
+- **Admin tools:** personas and their sandbox, user roles and languages, vote results and an activity log.
+
+### Roles
+
+| Role | Access |
+|---|---|
+| `learner` | Lessons, chat, translator, Tama ba? voting, certificates |
+| `contributor` | Data Studio for their assigned languages |
+| `admin` | Everything: datasets, imports, personas, users, activity |
 
 ## Tech stack
 
-| Layer | Tools |
+### Frontend
+| Tool | Used for |
 |---|---|
-| Frontend | React 19, React Router, Vite, Tailwind CSS v4, lucide-react |
-| Backend | Express 5 (TypeScript, ESM), Zod 4, JWT auth with role guards |
-| Database | Neon Postgres, `pg_trgm`, `pgvector` (HNSW), SQL migrations |
-| AI | Gemini, Anthropic Claude, or local Ollama (`bge-m3` embeddings) |
-| TTS | ElevenLabs (optional), SapinSapin via `onnxruntime`, browser voice fallback |
+| **React 19** + **TypeScript** | UI |
+| **Vite 8** | Dev server and build |
+| **Tailwind CSS 4** | Styling, design tokens and animations |
+| **React Router** | Routing and role-protected pages |
+| **Axios** | API client, with the JWT added to every request |
+| **lucide-react** | Icons |
+| **Transformers.js** (`@huggingface/transformers`) | Optional in-browser text-to-speech |
+
+### Backend
+| Tool | Used for |
+|---|---|
+| **Node.js 24** + **Express 5** (TypeScript, ESM) | REST API |
+| **Zod 4** | Request validation and DTOs |
+| **jsonwebtoken** + **bcryptjs** | Login, JWT access tokens and password hashing |
+| **cors**, **multer** | Cross-origin rules and CSV uploads |
+| **tsx**, **nodemon** | Running TypeScript in development |
+
+### Database
+| Tool | Used for |
+|---|---|
+| **Neon Postgres** (`@neondatabase/serverless`) | Main database |
+| **pgvector** (HNSW index) | Vector embeddings for semantic phrase search |
+| **pg_trgm** | Fuzzy trigram text matching |
+| **SQL migrations** | Additive schema changes tracked in `schema_migrations`; IDs generated by database sequences |
+
+### AI
+| Tool | Used for |
+|---|---|
+| **Google Gemini** (`gemini-flash-lite-latest`) | Default model for chat, grading and translation |
+| **Anthropic Claude** (`@anthropic-ai/sdk`) | Alternative provider when an Anthropic key is set |
+| **Ollama** (e.g. `qwen2.5-coder:7b`) | Fully local, offline option |
+| **bge-m3** embeddings | 1024-dimension vectors for retrieval |
+| **Hybrid retrieval** | Trigram + vector similarity, to pick real examples that guide the AI |
+
+### Voice
+| Tool | Used for |
+|---|---|
+| **ElevenLabs** | Hosted natural voice (optional) |
+| **SapinSapin SpeechT5** on **ONNX Runtime** | Local Tagalog/Taglish voice (optional) |
+| **Web Speech API** | Browser voice fallback |
+
+### Hosting
+| Tool | Used for |
+|---|---|
+| **Render** | Static site (frontend) and web service (API) |
+| **Hostinger DNS** | `slangwise.jianofreo.com` custom subdomain |
 
 ## Project structure
 
@@ -134,14 +211,6 @@ npm run dev:frontend   # http://localhost:5173 (proxies /api to :5000)
 | `npm --prefix backend run admin:create` | Create an admin from `ADMIN_USERNAME` / `ADMIN_PASSWORD` |
 | `npm --prefix backend run db:embed` | Compute embeddings for dataset entries |
 | `npm --prefix backend run data:fetch` | Import curated Filipino phrases (Wiktionary, Tatoeba) for review |
-
-## Roles
-
-| Role | Access |
-|---|---|
-| `learner` | Lessons, chat, translator, Tama ba? voting, certificates |
-| `contributor` | Data Studio for their assigned languages |
-| `admin` | Everything: datasets, imports, personas, users, activity |
 
 ## Deploy (Render)
 
