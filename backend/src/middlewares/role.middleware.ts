@@ -5,4 +5,6 @@ type Role = "admin" | "contributor" | "learner";
 export const requireRole =
   (...roles: Role[]) =>
   (req: Request, res: Response, next: NextFunction) =>
-    req.user && roles.includes(req.user.role) ? next() : res.status(403).json({ message: "Forbidden" });
+    req.user && roles.includes(req.user.role)
+      ? next()
+      : res.status(403).json({ message: "Forbidden" });
