@@ -7,7 +7,8 @@ export type AiFeature = "translate" | "detect" | "normalize" | "laugh" | "tutor"
 type Effort = "low" | "medium" | "high";
 
 // One client for the whole app. maxRetries: 1 = retry once on 429 / 5xx / connection errors.
-const anthropic = new Anthropic({ apiKey: ENV.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60_000 });
+// Only constructed for the Anthropic provider; Ollama needs no key.
+const anthropic = ENV.AI_PROVIDER === "anthropic" ? new Anthropic({ apiKey: ENV.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60_000 }) : null;
 
 // Models that support server-side refusal fallbacks ("default" routing by refusal category).
 const FALLBACK_MODELS = /^claude-(sonnet-5-5|opus-5-5|opus-5|fable-5)/;
@@ -40,8 +41,56 @@ async function logRequest(row: {
   }
 }
 
-/** One Messages API round trip; always logged to ai_requests. */
-async function rawCall(opts: CallOptions<z.ZodType | undefined>, messages: Anthropic.MessageParam[]) {
+const textOf = (c: Anthropic.MessageParam["content"]) =>
+  typeof c === "string" ? c : c.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n");
+
+/** Claude model ids map onto the local models: the fast tier gets OLLAMA_FAST_MODEL. */
+const ollamaModel = (model?: string) => (model === ENV.AI_FAST_MODEL ? ENV.OLLAMA_FAST_MODEL : ENV.OLLAMA_MODEL);
+
+/** One local Ollama /api/chat round trip (retries once on connection errors / 5xx); always logged. */
+async function ollamaCall(opts: CallOptions<z.ZodType | undefined>, messages: Anthropic.MessageParam[], json: boolean) {
+  const model = ollamaModel(opts.model);
+  const started = Date.now();
+  const body = JSON.stringify({
+    model, stream: false, keep_alive: "30m",
+    ...(json ? { format: "json" } : {}),
+    options: { num_predict: Math.min(opts.maxTokens ?? 2000, 2000), temperature: 0.6, num_ctx: 8192 },
+    messages: [{ role: "system", content: opts.system }, ...messages.map((m) => ({ role: m.role, content: textOf(m.content) }))],
+  });
+  let lastErr = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(`${ENV.OLLAMA_URL}/api/chat`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body,
+        signal: AbortSignal.timeout(opts.timeoutMs ? Math.max(opts.timeoutMs, ENV.OLLAMA_TIMEOUT_MS) : ENV.OLLAMA_TIMEOUT_MS),
+      });
+      if (r.status === 404) {
+        lastErr = `model ${model} not found in Ollama`;
+        break;
+      }
+      if (!r.ok) { lastErr = `ollama ${r.status}: ${(await r.text()).slice(0, 200)}`; continue; }
+      const res = (await r.json()) as { message?: { content?: string }; prompt_eval_count?: number; eval_count?: number };
+      const text = (res.message?.content ?? "").trim();
+      await logRequest({
+        userId: opts.userId, feature: opts.feature, model: `ollama:${model}`, input: res.prompt_eval_count ?? 0,
+        output: res.eval_count ?? 0, latency: Date.now() - started, status: "success",
+      });
+      return text;
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : String(e);
+      if (e instanceof Error && e.name === "TimeoutError") break;
+    }
+  }
+  await logRequest({ userId: opts.userId, feature: opts.feature, model: `ollama:${model}`, input: 0, output: 0, latency: Date.now() - started, status: "error", error: lastErr });
+  if (/not found/.test(lastErr)) throw new AiError(`Local AI model "${model}" is not installed (ollama pull ${model}).`, 503);
+  if (/Timeout|aborted/i.test(lastErr)) throw new AiError("Local AI took too long. Try again?", 504);
+  if (/fetch failed|ECONNREFUSED/i.test(lastErr)) throw new AiError("Local AI is offline. Start Ollama and try again.", 503);
+  throw new AiError("Local AI error. Try again?", 502);
+}
+
+/** One AI round trip on the configured provider; always logged to ai_requests. */
+async function rawCall(opts: CallOptions<z.ZodType | undefined>, messages: Anthropic.MessageParam[], json = false) {
+  if (!anthropic) return ollamaCall(opts, messages, json);
   const model = opts.model ?? ENV.AI_MODEL;
   const started = Date.now();
   const useFallbacks = FALLBACK_MODELS.test(model);
@@ -88,7 +137,7 @@ function extractJson(text: string): unknown {
 }
 
 /**
- * callClaude: the single entry point for every AI feature.
+ * callClaude: the single entry point for every AI feature (Claude, or local Ollama when AI_PROVIDER=ollama).
  * - logs every call (success, refusal, error) to ai_requests
  * - SDK retries once on 429/5xx; per-call timeout
  * - json: asks for JSON only, validates with zod, one repair retry on parse/validation failure
@@ -99,7 +148,7 @@ export async function callClaude<T extends z.ZodType | undefined>(opts: CallOpti
   if (!opts.json) return rawCall(opts, opts.messages);
 
   const system = `${opts.system}\n\nRespond with a single JSON object only. No prose, no markdown fences.`;
-  const first = await rawCall({ ...opts, system }, opts.messages);
+  const first = await rawCall({ ...opts, system }, opts.messages, true);
   const tryParse = (text: string) => {
     try {
       const r = opts.json!.safeParse(extractJson(text));
@@ -116,9 +165,9 @@ export async function callClaude<T extends z.ZodType | undefined>(opts: CallOpti
     ...opts.messages,
     { role: "assistant", content: first || "(empty)" },
     { role: "user", content: `That reply was not valid JSON for the required shape (${p1.error}). Reply again with only the corrected JSON object.` },
-  ]);
+  ], true);
   const p2 = tryParse(repaired);
   if (p2.ok) return p2.data;
-  await logRequest({ userId: opts.userId, feature: opts.feature, model: opts.model ?? ENV.AI_MODEL, input: 0, output: 0, latency: 0, status: "invalid_output", error: p2.error });
+  await logRequest({ userId: opts.userId, feature: opts.feature, model: anthropic ? opts.model ?? ENV.AI_MODEL : `ollama:${ollamaModel(opts.model)}`, input: 0, output: 0, latency: 0, status: "invalid_output", error: p2.error });
   throw new AiError("AI returned an unexpected answer. Try again?", 502);
 }

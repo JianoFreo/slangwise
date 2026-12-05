@@ -1,4 +1,5 @@
 import { sql } from "../../config/db.js";
+import { queryVector, vectorEnabled } from "./embeddings.js";
 
 export interface RetrievedEntry {
   entry_id: string;
@@ -28,12 +29,15 @@ const words = (s: string) => [...new Set(s.toLowerCase().match(/[\p{L}\p{N}'-]+/
 
 /**
  * Pulls the most relevant APPROVED dataset entries for a prompt.
- * Ranking = trigram similarity to text / meaning / standard form, plus boosts for the requested
+ * Ranking = trigram similarity to text / meaning / standard form (spelling), plus semantic similarity of
+ * bge-m3 embeddings when available (meaning: "I'm so tired" finds "pagod na ko"), plus boosts for the requested
  * register, spelling style and category, plus tag overlap. Rejected, stale, draft and pending entries
  * are never returned; dated slang only when explicitly requested.
  */
 export async function retrieveEntries(q: RetrievalQuery): Promise<RetrievedEntry[]> {
   const ws = words(q.query);
+  const vec = (await vectorEnabled()) ? await queryVector(q.query) : null;
+  const semantic = vec ? `+ CASE WHEN embedding IS NULL THEN 0 ELSE GREATEST(0, 1 - (embedding <=> $9::vector) - 0.35) * 1.4 END` : "";
   const rows = await sql.query(
     `SELECT entry_id, language_code, text, standard_form, meaning_en, register, spelling_style, category, context, slang_status,
        ( GREATEST(similarity(text, $1), word_similarity($1, text),
@@ -45,6 +49,7 @@ export async function retrieveEntries(q: RetrievalQuery): Promise<RetrievedEntry
          + CASE WHEN register = $4 THEN 0.12 ELSE 0 END
          + CASE WHEN category = ANY($5::text[]) THEN 0.15 ELSE 0 END
          + COALESCE(naturalness_score, 50) / 1000.0
+         ${semantic}
        )::float AS score
      FROM dataset_entries
      WHERE status = 'approved'
@@ -53,7 +58,7 @@ export async function retrieveEntries(q: RetrievalQuery): Promise<RetrievedEntry
        AND (slang_status <> 'dated' OR $7::boolean)
      ORDER BY score DESC, entry_id
      LIMIT $8`,
-    [q.query, ws, q.spellingStyle ?? "", q.register ?? "", q.categories ?? [], q.languageCode ?? null, !!q.includeDated, q.limit ?? 24],
+    [q.query, ws, q.spellingStyle ?? "", q.register ?? "", q.categories ?? [], q.languageCode ?? null, !!q.includeDated, q.limit ?? 24, ...(vec ? [vec] : [])],
   );
   return rows as RetrievedEntry[];
 }

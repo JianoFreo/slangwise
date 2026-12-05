@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { scheduleEmbedding } from "../../services/ai/embeddings.js";
 import { sql } from "../../config/db.js";
 import { parseOr400 } from "../../utils/validate.js";
 import { parseCsv, toCsv } from "../../utils/csv.js";
@@ -42,6 +43,7 @@ export async function bulkUpdateEntries(req: Request, res: Response) {
     target_type: "dataset_entry",
     metadata: { count: r.updated },
   });
+  if (b.action === "approve") scheduleEmbedding();
   res.json({ updated: r.updated });
 }
 
@@ -374,5 +376,6 @@ export async function promoteVotePair(
     target_id: pair.pair_id,
     metadata: { entry_id: entryId, naturalness: score },
   });
+  scheduleEmbedding();
   res.json({ pair: updated, entry_id: entryId, naturalness_score: score });
 }

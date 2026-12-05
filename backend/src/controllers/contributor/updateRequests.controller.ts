@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { scheduleEmbedding } from "../../services/ai/embeddings.js";
 import { sql } from "../../config/db.js";
 import { parsePatchOr400 } from "../../utils/validate.js";
 import { updateRow } from "../../utils/patch.js";
@@ -47,5 +48,6 @@ export async function updateEntry(
     before,
     after,
   );
+  scheduleEmbedding();
   res.json({ entry: after });
 }

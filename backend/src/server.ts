@@ -1,9 +1,15 @@
 import { ENV } from "./config/env.js";
-import { connectDb, pool } from "./config/db.js";
+import { connectDb, pool, syncSchema } from "./config/db.js";
 import { buildApp } from "./app.js";
+import { scheduleEmbedding } from "./services/ai/embeddings.js";
 
 await connectDb();
-const server = buildApp().listen(ENV.PORT, () => console.log(`Slangwise listening on ${ENV.PORT}`));
+await syncSchema();
+const server = buildApp().listen(ENV.PORT, () => {
+  console.log(`Slangwise listening on ${ENV.PORT}`);
+  console.log(ENV.AI_PROVIDER === "ollama" ? `AI: local Ollama (${ENV.OLLAMA_MODEL}) at ${ENV.OLLAMA_URL}` : `AI: Claude (${ENV.AI_MODEL})`);
+  scheduleEmbedding(); // backfill vectors for any approved entries that lack one
+});
 
 const shutdown = () => {
   server.close(async () => {

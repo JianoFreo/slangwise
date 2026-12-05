@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { scheduleEmbedding } from "../../services/ai/embeddings.js";
 import { sql } from "../../config/db.js";
 import { parseOr400, sentKeysOnly } from "../../utils/validate.js";
 import { recordHistory } from "../../utils/datasetHistory.js";
@@ -44,6 +45,7 @@ export async function createEntry(req: Request, res: Response) {
             ${req.user!.user_id}, ${approvedNow ? req.user!.user_id : null}, ${approvedNow ? new Date().toISOString() : null})
     RETURNING *`;
   await recordHistory(entry.entry_id, req.user!.user_id, "create", null, entry);
+  if (entry.status === "approved") scheduleEmbedding();
   res.status(201).json({ entry });
 }
 
@@ -106,5 +108,6 @@ export async function reviewEntry(
     target_type: "dataset_entry",
     target_id: req.params.entryId,
   });
+  if (b.decision === "approve") scheduleEmbedding();
   res.json({ entry: after! });
 }

@@ -9,7 +9,9 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "db:init": "tsx src/scripts/initDb.ts",
-    "admin:create": "tsx src/scripts/createAdmin.ts"
+    "admin:create": "tsx src/scripts/createAdmin.ts",
+    "db:embed": "tsx src/scripts/embedDataset.ts",
+    "data:fetch": "tsx src/scripts/fetchExternalData.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
