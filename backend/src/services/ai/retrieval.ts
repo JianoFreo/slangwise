@@ -64,12 +64,17 @@ export async function retrieveEntries(q: RetrievalQuery): Promise<RetrievedEntry
   return rows as RetrievedEntry[];
 }
 
-/** Always-on style anchors: a few approved spelling variants in the requested style. */
+/**
+ * Always-on style anchors: a few approved spelling variants in the requested style.
+ * Laughs and emoji-only entries are left out: they teach no spelling, and as fixed examples in every
+ * prompt the model copied them into every reply (the "😭😭😭" in every Gen Z message).
+ */
 export async function styleAnchors(languageCode: string, spellingStyle: string, limit = ENV.AI_PROVIDER === "ollama" ? 3 : 8): Promise<RetrievedEntry[]> {
   if (spellingStyle === "standard") return [];
   const rows = await sql`SELECT entry_id, language_code, text, standard_form, meaning_en, register, spelling_style, category, context, slang_status, 0::float AS score
                          FROM dataset_entries WHERE status = 'approved' AND language_code = ${languageCode}
                            AND spelling_style = ${spellingStyle} AND slang_status <> 'dated'
+                           AND category <> 'laugh' AND text ~ '[[:alpha:]]'
                          ORDER BY naturalness_score DESC NULLS LAST, entry_id LIMIT ${limit}`;
   return rows as RetrievedEntry[];
 }
