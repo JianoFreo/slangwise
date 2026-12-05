@@ -36,7 +36,7 @@ export default function DragList<T>({
             onDragOver={(e) => { if (dragging && ids.includes(dragging)) { e.preventDefault(); e.stopPropagation(); setOver(id); } }}
             onDrop={(e) => { e.preventDefault(); e.stopPropagation(); if (dragging) move(ids.indexOf(dragging), i); setDragging(null); setOver(null); }}
             onDragEnd={() => { setDragging(null); setOver(null); }}
-            className={cx("rounded-2xl transition", dragging === id && "opacity-40", over === id && dragging !== id && "ring-2 ring-sky-500")}
+            className={cx("rounded-2xl transition", dragging === id && "opacity-40", over === id && dragging !== id && "ring-2 ring-brand-500")}
           >
             {render(it, handle)}
           </li>

@@ -1,4 +1,11 @@
-import { Empty } from "../../../components/ui";
-export default function TamaBaPage(_props: { sessionId?: string | null }) {
-  return <Empty title="Malapit na!">This part is coming in a later phase.</Empty>;
+import { PageTitle } from "../../../components/ui";
+import TamaBa from "../../../components/dataset/TamaBa";
+
+export default function TamaBaPage() {
+  return (
+    <div className="space-y-4">
+      <PageTitle title="Tama ba? 🗳️" subtitle="Which one sounds like a real person? Your votes teach Slangwise." />
+      <TamaBa />
+    </div>
+  );
 }

@@ -48,11 +48,11 @@ export default function PathsPage({ onOpen }: { onOpen: (id: string) => void }) 
               )} />
             )}
             <div className="flex gap-2"><Button loading={busy} onClick={save}>Save order</Button><Button variant="ghost" onClick={() => onOpen(pathId)}>Open path settings</Button></div>
-            {msg && <p className="text-sm font-bold text-banig-600">{msg}</p>}
+            {msg && <p className="text-sm font-bold text-emerald-600">{msg}</p>}
             <ErrorNote message={err} />
           </Card>
           <Card>
-            <h2 className="mb-2 font-extrabold">Available courses</h2>
+            <h2 className="mb-2 font-semibold">Available courses</h2>
             <ul className="space-y-2">
               {others.filter((c) => !ids.includes(c.course_id)).map((c) => (
                 <li key={c.course_id} className="flex items-center gap-2 rounded-xl border-2 border-stone-200 p-2">

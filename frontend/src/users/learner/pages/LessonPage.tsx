@@ -89,22 +89,22 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
     return (
       <div className="mx-auto max-w-lg space-y-4 text-center">
         <Mascot size={120} mood={final.passed ? "happy" : "sad"} className="mx-auto" />
-        <h1 className="font-display text-4xl font-extrabold">{final.passed ? "Ang galing mo!" : "Konti na lang!"}</h1>
+        <h1 className="font-display text-4xl font-bold">{final.passed ? "Ang galing mo!" : "Konti na lang!"}</h1>
         <p className="text-stone-600">{final.passed ? "Lesson complete." : "You need 60% to pass. Try ulit?"}</p>
         <div className="grid grid-cols-3 gap-3">
-          <Card className="p-3"><p className="text-xs font-bold text-stone-500">Score</p><p className="font-display text-3xl font-extrabold">{final.score}%</p></Card>
-          <Card className="p-3"><p className="text-xs font-bold text-stone-500">XP</p><p className="font-display text-3xl font-extrabold text-amber-600">+{final.xp_earned}</p></Card>
-          <Card className="p-3"><p className="text-xs font-bold text-stone-500">Streak</p><p className="font-display text-3xl font-extrabold text-orange-600">🔥{final.streak_days}</p></Card>
+          <Card className="p-3"><p className="text-xs font-bold text-stone-500">Score</p><p className="font-display text-3xl font-bold">{final.score}%</p></Card>
+          <Card className="p-3"><p className="text-xs font-bold text-stone-500">XP</p><p className="font-display text-3xl font-bold text-amber-600">+{final.xp_earned}</p></Card>
+          <Card className="p-3"><p className="text-xs font-bold text-stone-500">Streak</p><p className="font-display text-3xl font-bold text-orange-600">🔥{final.streak_days}</p></Card>
         </div>
         {final.new_badges.length > 0 && (
-          <Card className="animate-pop bg-sun-50">
-            <p className="font-extrabold">New badge{final.new_badges.length > 1 ? "s" : ""}!</p>
+          <Card className="animate-pop bg-amber-50">
+            <p className="font-semibold">New badge{final.new_badges.length > 1 ? "s" : ""}!</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">{final.new_badges.map((b) => <span key={b.badge_code} className="font-bold"><span className="text-2xl">{b.emoji}</span> {b.name}</span>)}</div>
           </Card>
         )}
         {final.certificate && (
-          <Card className="animate-pop border-banig-500 bg-emerald-50">
-            <p className="font-display text-2xl font-extrabold">🎓 {final.certificate.title}</p>
+          <Card className="animate-pop border-emerald-500 bg-emerald-50">
+            <p className="font-display text-2xl font-bold">🎓 {final.certificate.title}</p>
             <Link to={`/cert/${final.certificate.certificate_id}`}><Button variant="success" className="mt-2">View certificate</Button></Link>
           </Card>
         )}
@@ -122,12 +122,12 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
       <div className="mx-auto max-w-xl space-y-4">
         <button onClick={() => go("course", { id: lesson.course_id })} className="text-sm font-bold text-stone-500 hover:underline">← {lesson.course_title}</button>
         <Card>
-          <p className="text-xs font-extrabold uppercase text-sky-600">{lesson.unit_title}</p>
-          <h1 className="font-display text-3xl font-extrabold">{lesson.title}</h1>
+          <p className="text-xs font-semibold uppercase text-brand-600">{lesson.unit_title}</p>
+          <h1 className="font-display text-3xl font-bold">{lesson.title}</h1>
           {lesson.is_boss && lesson.persona && (
             <div className="my-4 flex items-center gap-3 rounded-2xl bg-rose-50 p-3">
               <span className="text-5xl" aria-hidden>{lesson.persona.avatar_emoji}</span>
-              <div><p className="font-extrabold">vs. {lesson.persona.name}</p><p className="text-sm text-stone-600">{lesson.persona.scenario}</p></div>
+              <div><p className="font-semibold">vs. {lesson.persona.name}</p><p className="text-sm text-stone-600">{lesson.persona.scenario}</p></div>
             </div>
           )}
           {lesson.intro_md && <div className="mt-3 text-stone-700"><Md text={lesson.intro_md} /></div>}
@@ -151,7 +151,7 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
       <div className="flex items-center gap-3">
         <button onClick={() => go("course", { id: lesson.course_id })} aria-label="Quit lesson" className="text-2xl font-bold text-stone-400 hover:text-ink">✕</button>
         <ProgressBar value={(idx + (result ? 1 : 0)) / exercises.length} />
-        <span className="whitespace-nowrap font-extrabold text-jeep-500" aria-label={`${hearts} hearts left`}>❤️ {hearts}</span>
+        <span className="whitespace-nowrap font-semibold text-brand-600" aria-label={`${hearts} hearts left`}>❤️ {hearts}</span>
       </div>
       <Card key={current.exercise_id} className="animate-pop">
         <ExerciseView exercise={current} onSubmit={submit} result={result ?? null} submitting={submitting} languageCode={lesson.language_code} />

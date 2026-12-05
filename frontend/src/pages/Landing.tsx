@@ -23,8 +23,8 @@ export default function Landing() {
       <main className="mx-auto max-w-5xl px-4 pb-16">
         <section className="grid items-center gap-8 py-8 md:grid-cols-2">
           <div>
-            <h1 className="font-display text-5xl font-extrabold leading-[1.05] md:text-6xl">
-              Filipino the way we <span className="text-jeep-500">actually</span> talk.
+            <h1 className="font-display text-5xl font-bold leading-[1.05] md:text-6xl">
+              Filipino the way we <span className="text-brand-600">actually</span> talk.
             </h1>
             <p className="mt-4 text-lg text-stone-700">
               Learn Taglish, casual Tagalog and Bisaya from real situations: jeepney rides, sari-sari stores, the barkada GC.
@@ -40,8 +40,8 @@ export default function Landing() {
             <div className="w-full space-y-3">
               {EXAMPLES.map((e) => (
                 <div key={e.textbook} className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-stone-200 bg-white text-sm">
-                  <div className="bg-stone-50 p-3"><p className="text-xs font-extrabold uppercase text-stone-400">Textbook</p><p className="text-stone-500 line-through decoration-jeep-500/60">{e.textbook}</p></div>
-                  <div className="p-3"><p className="text-xs font-extrabold uppercase text-banig-600">Totoo</p><p className="font-bold">{e.totoo}</p></div>
+                  <div className="bg-stone-50 p-3"><p className="text-xs font-semibold uppercase text-stone-400">Textbook</p><p className="text-stone-500 line-through decoration-brand-600/60">{e.textbook}</p></div>
+                  <div className="p-3"><p className="text-xs font-semibold uppercase text-emerald-600">Totoo</p><p className="font-bold">{e.totoo}</p></div>
                 </div>
               ))}
             </div>
@@ -55,7 +55,7 @@ export default function Landing() {
           ].map(([icon, t, d]) => (
             <div key={t} className="rounded-3xl border-2 border-stone-200 bg-white p-5">
               <div className="text-3xl" aria-hidden>{icon}</div>
-              <h2 className="mt-2 font-display text-xl font-extrabold">{t}</h2>
+              <h2 className="mt-2 font-display text-xl font-bold">{t}</h2>
               <p className="text-stone-600">{d}</p>
             </div>
           ))}

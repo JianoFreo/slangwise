@@ -28,9 +28,9 @@ export default function CatalogPage() {
         return (
           <section key={lang.language_code} className="space-y-3">
             <div className="flex flex-wrap items-baseline gap-2">
-              <h2 className="font-display text-2xl font-extrabold">{lang.name}</h2>
-              {lang.status === "coming_soon" && <Pill tone="sun">Coming soon</Pill>}
-              {lang.status === "beta" && <Pill tone="sun">Beta</Pill>}
+              <h2 className="font-display text-2xl font-bold">{lang.name}</h2>
+              {lang.status === "coming_soon" && <Pill tone="amber">Coming soon</Pill>}
+              {lang.status === "beta" && <Pill tone="amber">Beta</Pill>}
               <span className="text-sm text-stone-500">{lang.region}</span>
             </div>
             {!list.length ? (
@@ -38,7 +38,7 @@ export default function CatalogPage() {
             ) : (
               cats.map((cat) => (
                 <div key={cat} className="space-y-2">
-                  <h3 className="text-sm font-extrabold uppercase tracking-wide text-stone-500">{CATEGORY_LABEL[cat] ?? cat}</h3>
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-stone-500">{CATEGORY_LABEL[cat] ?? cat}</h3>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {list.filter((c) => c.category === cat).map((c) => <CourseCard key={c.course_id} course={c} onOpen={() => go("course", { id: c.course_id })} />)}
                   </div>

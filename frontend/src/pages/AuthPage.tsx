@@ -40,7 +40,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
           <div className="mb-4 flex items-center gap-3">
             <Mascot size={56} mood={mode === "signup" ? "happy" : "chill"} />
             <div>
-              <h1 className="font-display text-2xl font-extrabold">{mode === "login" ? "Welcome back!" : "Tara, simulan na natin!"}</h1>
+              <h1 className="font-display text-2xl font-bold">{mode === "login" ? "Welcome back!" : "Tara, simulan na natin!"}</h1>
               <p className="text-sm text-stone-600">{mode === "login" ? "Login para tuloy-tuloy ang streak mo." : "Free account. Filipino the way we actually talk."}</p>
             </div>
           </div>
@@ -61,8 +61,8 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
             <Button type="submit" size="lg" className="w-full" loading={loading}>{mode === "login" ? "Login" : "Create account"}</Button>
           </form>
           <p className="mt-4 text-center text-sm text-stone-600">
-            {mode === "login" ? <>Wala pang account? <Link className="font-bold text-jeep-600 underline" to="/signup">Sign up</Link></>
-              : <>May account na? <Link className="font-bold text-jeep-600 underline" to="/login">Login</Link></>}
+            {mode === "login" ? <>Wala pang account? <Link className="font-bold text-brand-700 underline" to="/signup">Sign up</Link></>
+              : <>May account na? <Link className="font-bold text-brand-700 underline" to="/login">Login</Link></>}
           </p>
         </Card>
       </div>

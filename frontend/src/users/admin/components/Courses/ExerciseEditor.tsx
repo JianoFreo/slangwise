@@ -98,7 +98,7 @@ export default function ExerciseEditor({ lessonId, languageCode, exercise, onSav
             <div className="space-y-2">
               {options.map((o, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  <input type="radio" name="answer" aria-label={`Option ${i + 1} is correct`} checked={!!o && c.answer === o} onChange={() => set({ answer: o })} className="h-5 w-5 accent-[var(--color-banig-500)]" />
+                  <input type="radio" name="answer" aria-label={`Option ${i + 1} is correct`} checked={!!o && c.answer === o} onChange={() => set({ answer: o })} className="h-5 w-5 accent-[var(--color-emerald-500)]" />
                   <Input value={o} placeholder={`Option ${i + 1}`} onChange={(e) => {
                     const next = [...options]; const was = next[i]; next[i] = e.target.value;
                     set({ options: next, answer: c.answer === was ? e.target.value : c.answer });
@@ -129,7 +129,7 @@ export default function ExerciseEditor({ lessonId, languageCode, exercise, onSav
         </div>
       </div>
       <div>
-        <p className="mb-2 text-xs font-extrabold uppercase text-stone-500">Live preview (learner view)</p>
+        <p className="mb-2 text-xs font-semibold uppercase text-stone-500">Live preview (learner view)</p>
         <Card className={cx("sticky top-24 bg-paper")}>
           <ExerciseView
             key={`${type}-${previewKey}`}

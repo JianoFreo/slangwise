@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { sql, pool } from "../../config/db.js";
-import { parseOr400 } from "../../utils/validate.js";
+import { parseOr400, parsePatchOr400 } from "../../utils/validate.js";
 import { updateRow } from "../../utils/patch.js";
 import { logActivity } from "../../utils/activityLogger.js";
 import { getCourseTree, publishProblems } from "../../utils/courseTree.js";
@@ -12,7 +12,7 @@ import {
 } from "./dto/course.dto.js";
 
 export async function updateCourse(req: Request<{ courseId: string }>, res: Response) {
-  const b = parseOr400(CourseUpdateSchema, req.body, res);
+  const b = parsePatchOr400(CourseUpdateSchema, req.body, res);
   if (!b) return;
   if (b.slug) {
     const [taken] = await sql`SELECT 1 FROM courses WHERE slug = ${b.slug} AND course_id <> ${req.params.courseId}`;
@@ -51,7 +51,7 @@ export async function updateCourseStatus(req: Request<UpdateCourseStatus.params,
 }
 
 export async function updateUnit(req: Request<{ unitId: string }>, res: Response) {
-  const b = parseOr400(UnitSchema.partial(), req.body, res);
+  const b = parsePatchOr400(UnitSchema.partial(), req.body, res);
   if (!b) return;
   const unit = await updateRow("units", "unit_id", req.params.unitId, b);
   if (!unit) return res.status(404).json({ message: "Unit not found" });
@@ -59,7 +59,7 @@ export async function updateUnit(req: Request<{ unitId: string }>, res: Response
 }
 
 export async function updateLesson(req: Request<{ lessonId: string }>, res: Response) {
-  const b = parseOr400(LessonUpdateSchema, req.body, res);
+  const b = parsePatchOr400(LessonUpdateSchema, req.body, res);
   if (!b) return;
   if (b.boss_persona_id) {
     const [p] = await sql`SELECT 1 FROM personas WHERE persona_id = ${b.boss_persona_id}`;
@@ -162,7 +162,7 @@ export async function updateLanguage(req: Request<{ code: string }>, res: Respon
 }
 
 export async function updatePersona(req: Request<{ personaId: string }>, res: Response) {
-  const b = parseOr400(PersonaUpdateSchema, req.body, res);
+  const b = parsePatchOr400(PersonaUpdateSchema, req.body, res);
   if (!b) return;
   const persona = await updateRow("personas", "persona_id", req.params.personaId, b);
   if (!persona) return res.status(404).json({ message: "Persona not found" });

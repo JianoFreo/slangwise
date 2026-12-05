@@ -1,3 +1,4 @@
+import { Activity, BookOpen, Database, FileUp, Globe, LayoutDashboard, ListChecks, Route, Users, Vote, Drama } from "lucide-react";
 import RoleShell, { type NavItem } from "../../components/RoleShell";
 import { usePage } from "../../lib/usePage";
 import CoursesPage from "./pages/CoursesPage";
@@ -15,17 +16,17 @@ import ActivityPage from "./pages/ActivityPage";
 
 export type AdminPage = "dashboard" | "courses" | "paths" | "datasets" | "imports" | "review-queue" | "vote-results" | "personas" | "languages" | "users" | "activity";
 const NAV: NavItem<AdminPage>[] = [
-  { page: "dashboard", label: "Dashboard", icon: "📊" },
-  { page: "courses", label: "Courses", icon: "🛺" },
-  { page: "paths", label: "Paths", icon: "🛣️", mobile: false },
-  { page: "datasets", label: "Datasets", icon: "🗂️" },
-  { page: "review-queue", label: "Review", icon: "✅" },
-  { page: "imports", label: "Import/Export", icon: "📥", mobile: false },
-  { page: "vote-results", label: "Tama ba?", icon: "🗳️", mobile: false },
-  { page: "personas", label: "Personas", icon: "🎭", mobile: false },
-  { page: "languages", label: "Languages", icon: "🌏", mobile: false },
-  { page: "users", label: "Users", icon: "👥" },
-  { page: "activity", label: "Activity", icon: "🧾", mobile: false },
+  { page: "dashboard", label: "Dashboard", icon: <LayoutDashboard /> },
+  { page: "courses", label: "Courses", icon: <BookOpen /> },
+  { page: "paths", label: "Paths", icon: <Route />, mobile: false },
+  { page: "datasets", label: "Datasets", icon: <Database /> },
+  { page: "review-queue", label: "Review", icon: <ListChecks /> },
+  { page: "imports", label: "Import/Export", icon: <FileUp />, mobile: false },
+  { page: "vote-results", label: "Tama ba?", icon: <Vote />, mobile: false },
+  { page: "personas", label: "Personas", icon: <Drama />, mobile: false },
+  { page: "languages", label: "Languages", icon: <Globe />, mobile: false },
+  { page: "users", label: "Users", icon: <Users /> },
+  { page: "activity", label: "Activity", icon: <Activity />, mobile: false },
 ];
 
 export default function Admin() {
@@ -33,12 +34,6 @@ export default function Admin() {
   const id = params.get("id");
   return (
     <RoleShell nav={NAV} page={page} onNavigate={(p) => go(p)}>
-      {/* mobile: secondary pages reachable from here */}
-      <div className="mb-4 flex gap-2 overflow-x-auto md:hidden">
-        {NAV.filter((n) => n.mobile === false).map((n) => (
-          <button key={n.page} onClick={() => go(n.page)} className="whitespace-nowrap rounded-full border-2 border-stone-200 bg-white px-3 py-1.5 text-xs font-extrabold">{n.icon} {n.label}</button>
-        ))}
-      </div>
       {page === "dashboard" && <DashboardPage go={go} />}
       {page === "courses" && (id ? <CourseEditorPage courseId={id} onBack={() => go("courses")} /> : <CoursesPage onOpen={(cid) => go("courses", { id: cid })} />)}
       {page === "paths" && <PathsPage onOpen={(cid) => go("courses", { id: cid })} />}

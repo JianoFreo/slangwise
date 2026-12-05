@@ -30,9 +30,9 @@ export default function EntryPicker({ languageCode, value, onChange }: { languag
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1.5">
         {value.map((id) => (
-          <Pill key={id} tone="sky">
+          <Pill key={id} tone="brand">
             {known[id]?.text ?? id}
-            <button type="button" aria-label={`Unlink ${id}`} className="ml-1 font-extrabold" onClick={() => onChange(value.filter((x) => x !== id))}>×</button>
+            <button type="button" aria-label={`Unlink ${id}`} className="ml-1 font-semibold" onClick={() => onChange(value.filter((x) => x !== id))}>×</button>
           </Pill>
         ))}
         {!value.length && <span className="text-xs text-stone-400">None linked yet.</span>}
@@ -43,7 +43,7 @@ export default function EntryPicker({ languageCode, value, onChange }: { languag
           {results.map((e) => (
             <li key={e.entry_id}>
               <button type="button" disabled={value.includes(e.entry_id)} onClick={() => { onChange([...value, e.entry_id]); setKnown((k) => ({ ...k, [e.entry_id]: e })); setQ(""); }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-sun-50 disabled:opacity-40">
+                className="w-full px-3 py-2 text-left text-sm hover:bg-amber-50 disabled:opacity-40">
                 <span className="font-bold">{e.text}</span> <span className="text-stone-500">· {e.meaning_en}</span>
               </button>
             </li>

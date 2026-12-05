@@ -12,7 +12,7 @@ function UserBubble({ m }: { m: ChatMessage }) {
   const f = m.feedback;
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="max-w-[85%] rounded-3xl rounded-br-md bg-sky-500 px-4 py-2.5 text-white">{m.text}</div>
+      <div className="max-w-[85%] rounded-3xl rounded-br-md bg-brand-500 px-4 py-2.5 text-white">{m.text}</div>
       {f && (
         <div className="flex max-w-[85%] flex-col items-end gap-1">
           <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-ink">
@@ -20,9 +20,9 @@ function UserBubble({ m }: { m: ChatMessage }) {
           </button>
           {open && (
             <div className="animate-pop w-full space-y-1 rounded-2xl border-2 border-stone-200 bg-white p-3 text-sm">
-              {f.what_sounded_natural && <p><span className="font-extrabold text-banig-600">👍 Natural:</span> {f.what_sounded_natural}</p>}
-              {f.what_sounded_textbook && <p><span className="font-extrabold text-jeep-600">📕 Textbook:</span> {f.what_sounded_textbook}</p>}
-              {f.better_version && <p><span className="font-extrabold text-sky-600">🗣️ Try:</span> <span className="font-bold">{f.better_version}</span></p>}
+              {f.what_sounded_natural && <p><span className="font-semibold text-emerald-600">👍 Natural:</span> {f.what_sounded_natural}</p>}
+              {f.what_sounded_textbook && <p><span className="font-semibold text-brand-700">📕 Textbook:</span> {f.what_sounded_textbook}</p>}
+              {f.better_version && <p><span className="font-semibold text-brand-600">🗣️ Try:</span> <span className="font-bold">{f.better_version}</span></p>}
             </div>
           )}
         </div>
@@ -88,7 +88,7 @@ export default function ChatWindow({ sessionId, onBack, onRestart }: { sessionId
         {onBack && <button onClick={onBack} aria-label="Back" className="text-xl font-bold text-stone-400 hover:text-ink">←</button>}
         <span className="text-4xl" aria-hidden>{p.avatar_emoji}</span>
         <div className="min-w-0 flex-1">
-          <p className="font-extrabold">{p.name} {boss && <span className="ml-1 rounded-full bg-jeep-500 px-2 py-0.5 text-xs text-white">BOSS</span>}</p>
+          <p className="font-semibold">{p.name} {boss && <span className="ml-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">BOSS</span>}</p>
           <p className="truncate text-xs text-stone-500">{p.scenario}</p>
         </div>
         {avg !== null && <div className="text-right"><p className="text-[10px] font-bold uppercase text-stone-400">avg</p><ScoreChip score={avg} /></div>}
@@ -97,7 +97,7 @@ export default function ChatWindow({ sessionId, onBack, onRestart }: { sessionId
         <p className="text-center text-xs font-bold text-stone-500">Reply at least {minTurns} times ({Math.min(userTurns, minTurns)}/{minTurns}), then tap Finish. Pass mark: {boss.pass_score}.</p>
       )}
 
-      <div className="min-h-[45vh] space-y-3 rounded-3xl bg-gradient-to-b from-sky-50 to-white p-3" aria-live="polite">
+      <div className="min-h-[45vh] space-y-3 rounded-3xl bg-gradient-to-b from-brand-50 to-white p-3" aria-live="polite">
         {session.messages.map((m) => m.sender === "persona" ? (
           <div key={m.id} className="flex items-end gap-2">
             <span className="text-2xl" aria-hidden>{p.avatar_emoji}</span>
@@ -114,16 +114,16 @@ export default function ChatWindow({ sessionId, onBack, onRestart }: { sessionId
           <input
             aria-label="Your message" value={text} onChange={(e) => setText(e.target.value)} maxLength={600} disabled={sending}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-            placeholder={`Reply to ${p.name}...`} className="min-h-12 flex-1 rounded-2xl border-2 border-stone-200 bg-white px-4 outline-none focus:border-sky-500"
+            placeholder={`Reply to ${p.name}...`} className="min-h-12 flex-1 rounded-2xl border-2 border-stone-200 bg-white px-4 outline-none focus:border-brand-500"
           />
           <Button onClick={send} disabled={!text.trim()} loading={sending} aria-label="Send">Send</Button>
           <Button variant="secondary" onClick={finish} loading={finishing} disabled={userTurns < minTurns || sending}>Finish</Button>
         </div>
       ) : (
-        <Card className={cx("animate-pop space-y-2 text-center", boss && (passed ? "border-banig-500 bg-emerald-50" : "border-jeep-500 bg-rose-50"))}>
+        <Card className={cx("animate-pop space-y-2 text-center", boss && (passed ? "border-emerald-500 bg-emerald-50" : "border-brand-600 bg-rose-50"))}>
           <Mascot size={80} mood={!boss || passed ? "happy" : "sad"} className="mx-auto" />
-          {finalScore !== null && <p className="font-display text-5xl font-extrabold">{finalScore}</p>}
-          <p className="font-display text-2xl font-extrabold">{boss ? (passed ? "Panalo! Boss defeated 🥊" : "Talo... pero konti na lang!") : "Chat finished"}</p>
+          {finalScore !== null && <p className="font-display text-5xl font-bold">{finalScore}</p>}
+          <p className="font-display text-2xl font-bold">{boss ? (passed ? "Panalo! Boss defeated 🥊" : "Talo... pero konti na lang!") : "Chat finished"}</p>
           {summary && <p className="text-stone-600">{summary}</p>}
           {result?.lesson_result && result.lesson_result.xp_earned > 0 && <p className="font-bold text-amber-700">+{result.lesson_result.xp_earned} XP</p>}
           {result?.lesson_result?.certificate && (

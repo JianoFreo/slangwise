@@ -58,22 +58,22 @@ export default function ExerciseView({
 
   return (
     <div className="space-y-4">
-      <p className="text-xs font-extrabold uppercase tracking-wide text-sky-600">{TYPE_LABEL[exercise.type] ?? exercise.type}</p>
-      <h2 className="font-display text-2xl font-extrabold leading-snug">{exercise.prompt}</h2>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{TYPE_LABEL[exercise.type] ?? exercise.type}</p>
+      <h2 className="font-display text-2xl font-bold leading-snug">{exercise.prompt}</h2>
 
       {exercise.type === "fix_the_textbook" && c.textbook && (
         <div className="rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 p-4">
-          <p className="text-xs font-extrabold uppercase text-stone-400">Textbook says</p>
+          <p className="text-xs font-semibold uppercase text-stone-400">Textbook says</p>
           <p className="text-lg text-stone-600">{c.textbook}</p>
         </div>
       )}
       {exercise.type === "fill_particle" && c.sentence && (
-        <p className="rounded-2xl bg-sun-100 p-4 text-center text-2xl font-extrabold">
+        <p className="rounded-2xl bg-amber-100 p-4 text-center text-2xl font-semibold">
           {c.sentence.split("___").map((part, i, arr) => (
             <span key={i}>
               {part}
               {i < arr.length - 1 && (
-                <span className={cx("mx-1 inline-block min-w-16 border-b-4 px-2", choice ? "border-jeep-500 text-jeep-600" : "border-stone-400 text-transparent")}>
+                <span className={cx("mx-1 inline-block min-w-16 border-b-4 px-2", choice ? "border-brand-600 text-brand-700" : "border-stone-400 text-transparent")}>
                   {choice ?? "____"}
                 </span>
               )}
@@ -82,10 +82,10 @@ export default function ExerciseView({
         </p>
       )}
       {exercise.type === "reply_to_gc" && c.gc_messages && (
-        <div className="space-y-2 rounded-2xl bg-sky-50 p-3" aria-label="Group chat">
+        <div className="space-y-2 rounded-2xl bg-brand-50 p-3" aria-label="Group chat">
           {c.gc_messages.map((m, i) => (
             <div key={i} className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 shadow-sm">
-              <p className="text-xs font-extrabold text-sky-600">{m.from}</p>
+              <p className="text-xs font-semibold text-brand-600">{m.from}</p>
               <p>{m.text}</p>
             </div>
           ))}
@@ -114,10 +114,10 @@ export default function ExerciseView({
                 key={o} role="radio" aria-checked={isPicked} disabled={locked} onClick={() => setChoice(o)}
                 className={cx(
                   "min-h-14 rounded-2xl border-2 px-4 py-3 text-left text-lg font-bold transition",
-                  !result && isPicked && "border-sky-500 bg-sky-50",
+                  !result && isPicked && "border-brand-500 bg-brand-50",
                   !result && !isPicked && "border-stone-200 bg-white hover:border-stone-400",
-                  isRight && "border-banig-500 bg-emerald-50",
-                  isWrongPick && "border-jeep-500 bg-rose-50",
+                  isRight && "border-emerald-500 bg-emerald-50",
+                  isWrongPick && "border-brand-600 bg-rose-50",
                   result && !isRight && !isWrongPick && "border-stone-200 bg-white opacity-60",
                 )}
               >
@@ -143,7 +143,7 @@ export function FeedbackPanel({ result }: { result: AttemptResult }) {
     <div className="animate-pop space-y-3">
       <div className={cx("rounded-2xl p-4", result.is_correct ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900")}>
         <div className="flex items-center justify-between gap-2">
-          <p className="font-display text-xl font-extrabold">{result.is_correct ? "Tama! 🎉" : "Ay, sayang! 😅"}</p>
+          <p className="font-display text-xl font-bold">{result.is_correct ? "Tama! 🎉" : "Ay, sayang! 😅"}</p>
           {result.tunog_tao_score !== null && <ScoreChip score={result.tunog_tao_score} />}
         </div>
         {result.feedback && <p className="mt-1">{result.feedback}</p>}
@@ -153,11 +153,11 @@ export function FeedbackPanel({ result }: { result: AttemptResult }) {
       {(result.textbook || result.totoo) && (
         <div className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-stone-200 bg-white" aria-label="Textbook vs Totoo">
           <div className="bg-stone-50 p-3">
-            <p className="text-xs font-extrabold uppercase text-stone-400">📕 Textbook</p>
+            <p className="text-xs font-semibold uppercase text-stone-400">📕 Textbook</p>
             <p className="text-stone-500">{result.textbook ?? "—"}</p>
           </div>
           <div className="p-3">
-            <p className="text-xs font-extrabold uppercase text-banig-600">🗣️ Totoo</p>
+            <p className="text-xs font-semibold uppercase text-emerald-600">🗣️ Totoo</p>
             <p className="font-bold">{result.totoo ?? "—"}</p>
           </div>
         </div>

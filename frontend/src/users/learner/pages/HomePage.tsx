@@ -51,27 +51,27 @@ function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void
       <div className="flex items-center gap-4">
         <Mascot size={88} mood="happy" />
         <div>
-          <h1 className="font-display text-3xl font-extrabold">Uy, welcome!</h1>
+          <h1 className="font-display text-3xl font-bold">Uy, welcome!</h1>
           <p className="text-stone-600">Ako si Tarsi. Bakit gusto mong matuto?</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {GOALS.map((g) => (
           <button key={g.value} onClick={() => setGoal(g.value)} aria-pressed={goal === g.value}
-            className={cx("flex min-h-24 flex-col items-center justify-center gap-1 rounded-3xl border-2 bg-white p-3 font-extrabold transition",
-              goal === g.value ? "border-jeep-500 bg-rose-50" : "border-stone-200 hover:border-stone-400")}>
+            className={cx("flex min-h-24 flex-col items-center justify-center gap-1 rounded-3xl border-2 bg-white p-3 font-semibold transition",
+              goal === g.value ? "border-brand-600 bg-rose-50" : "border-stone-200 hover:border-stone-400")}>
             <span className="text-3xl" aria-hidden>{g.icon}</span>{g.label}
           </button>
         ))}
       </div>
       {goal && (
         <div className="animate-pop space-y-3">
-          <p className="font-display text-xl font-extrabold">Paano mo gustong mag-aral?</p>
+          <p className="font-display text-xl font-bold">Paano mo gustong mag-aral?</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {([["course", "🎯", "Pick a specific course", "Short, focused: survive one situation."], ["path", "🛣️", "Full path", "A guided sequence of courses, start to finish."]] as const).map(([v, icon, t, d]) => (
               <button key={v} onClick={() => setMode(v)} aria-pressed={mode === v}
-                className={cx("rounded-3xl border-2 bg-white p-4 text-left transition", mode === v ? "border-jeep-500 bg-rose-50" : "border-stone-200 hover:border-stone-400")}>
-                <p className="text-lg font-extrabold"><span aria-hidden>{icon}</span> {t}</p>
+                className={cx("rounded-3xl border-2 bg-white p-4 text-left transition", mode === v ? "border-brand-600 bg-rose-50" : "border-stone-200 hover:border-stone-400")}>
+                <p className="text-lg font-semibold"><span aria-hidden>{icon}</span> {t}</p>
                 <p className="text-sm text-stone-600">{d}</p>
               </button>
             ))}
@@ -80,7 +80,7 @@ function Onboarding({ courses, onDone }: { courses: Course[]; onDone: () => void
       )}
       {recs.length > 0 && (
         <div className="animate-pop space-y-3">
-          <p className="font-display text-xl font-extrabold">Recommended for you</p>
+          <p className="font-display text-xl font-bold">Recommended for you</p>
           <div className="grid gap-3 sm:grid-cols-2">{recs.map((c) => <CourseCard key={c.course_id} course={c} onOpen={() => finish(c.course_id)} />)}</div>
         </div>
       )}
@@ -103,18 +103,18 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       <PageTitle title={`Kumusta, ${profile.user.display_name ?? profile.user.username}!`} subtitle="Tuloy-tuloy lang. Isang lesson lang today?" />
-      <Card className="flex flex-wrap items-center gap-4 bg-gradient-to-br from-sun-100 to-white">
+      <Card className="flex flex-wrap items-center gap-4 bg-gradient-to-br from-amber-100 to-white">
         <Mascot size={64} mood={profile.user.streak_days > 0 ? "happy" : "chill"} />
         <div className="min-w-48 flex-1">
-          <p className="font-extrabold">{level.name} <span className="font-semibold text-stone-500">· {profile.user.xp} XP</span></p>
-          <ProgressBar value={level.progress} tone="sun" className="mt-1" />
+          <p className="font-semibold">{level.name} <span className="font-semibold text-stone-500">· {profile.user.xp} XP</span></p>
+          <ProgressBar value={level.progress} tone="amber" className="mt-1" />
           <p className="mt-1 text-xs font-bold text-stone-500">{level.next_level ? `${level.xp_to_next} XP to ${level.next_level}` : "Max level. Pinoy na Pinoy ka na!"}</p>
         </div>
-        <div className="text-center"><p className="font-display text-3xl font-extrabold text-orange-600">🔥 {profile.user.streak_days}</p><p className="text-xs font-bold text-stone-500">day streak</p></div>
+        <div className="text-center"><p className="font-display text-3xl font-bold text-orange-600">🔥 {profile.user.streak_days}</p><p className="text-xs font-bold text-stone-500">day streak</p></div>
       </Card>
 
       <section>
-        <h2 className="mb-3 font-display text-2xl font-extrabold">Continue learning</h2>
+        <h2 className="mb-3 font-display text-2xl font-bold">Continue learning</h2>
         {active.length === 0 ? (
           <Card className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-bold text-stone-600">Wala ka pang active course.</p>
@@ -126,7 +126,7 @@ export default function HomePage() {
               <Card key={e.course_id} className="flex items-center gap-3">
                 <span className="text-4xl" aria-hidden>{e.cover_emoji}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-extrabold">{e.title}</p>
+                  <p className="font-semibold">{e.title}</p>
                   <ProgressBar value={e.completed_count / e.lesson_count} className="mt-1" />
                   <p className="mt-1 text-xs font-bold text-stone-500">{e.completed_count}/{e.lesson_count} lessons</p>
                 </div>
@@ -139,8 +139,8 @@ export default function HomePage() {
 
       <section className="grid gap-3 sm:grid-cols-3">
         {([["studio", "🎛️", "Translator Studio", "Dial the register and the spelling."], ["chat", "💬", "Chat with a persona", "Practice with Tita Baby, Kuya Driver..."], ["tama-ba", "🗳️", "Tama ba?", "Vote on which one sounds real."]] as const).map(([p, icon, t, d]) => (
-          <button key={p} onClick={() => go(p)} className="rounded-3xl border-2 border-stone-200 bg-white p-4 text-left transition hover:border-jeep-500">
-            <p className="text-2xl" aria-hidden>{icon}</p><p className="font-extrabold">{t}</p><p className="text-sm text-stone-600">{d}</p>
+          <button key={p} onClick={() => go(p)} className="rounded-3xl border-2 border-stone-200 bg-white p-4 text-left transition hover:border-brand-600">
+            <p className="text-2xl" aria-hidden>{icon}</p><p className="font-semibold">{t}</p><p className="text-sm text-stone-600">{d}</p>
           </button>
         ))}
       </section>

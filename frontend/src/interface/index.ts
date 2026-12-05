@@ -261,10 +261,17 @@ export interface VotePair {
   source_a: string;
   source_b: string;
   status: "open" | "closed";
-  my_vote?: string | null;
   promoted_entry_id?: string | null;
-  results?: { a: number; b: number; both_ok: number; neither: number; voters: number };
+  linked_entry_id?: string | null;
+  created_at?: string;
+  tally?: VoteTally;
+  naturalness_a?: number | null;
+  naturalness_b?: number | null;
 }
+export interface VoteTally { a: number; b: number; both_ok: number; neither: number; total_weight: number; voters: number }
+export const SLANG_STATUSES: SlangStatus[] = ["current", "dated", "ironic", "na"];
+export const ENTRY_STATUSES: EntryStatus[] = ["draft", "pending_review", "approved", "rejected", "stale"];
+export const ENTRY_SOURCES: EntrySource[] = ["admin", "contributor", "import", "ai_draft", "learner_suggestion"];
 
 // ===== AI tool outputs =====
 export interface TranslateResult { translation: string; alternatives: string[]; notes: string[] }

@@ -71,25 +71,25 @@ function TranslateTab({ languages }: { languages: Language[] }) {
         {t.loading && <Thinking>Nag-iisip si Tarsi...</Thinking>}
         {!t.loading && t.data && (
           <>
-            <Card className="animate-pop border-jeep-500 bg-rose-50">
+            <Card className="animate-pop border-brand-600 bg-rose-50">
               <div className="flex items-start justify-between gap-2">
-                <p className="font-display text-2xl font-extrabold leading-snug">{t.data.translation}</p>
+                <p className="font-display text-2xl font-bold leading-snug">{t.data.translation}</p>
                 <CopyButton text={t.data.translation} />
               </div>
             </Card>
             {t.data.alternatives.length > 0 && (
-              <Card><p className="mb-2 text-xs font-extrabold uppercase text-stone-500">Other ways to say it</p>
+              <Card><p className="mb-2 text-xs font-semibold uppercase text-stone-500">Other ways to say it</p>
                 <ul className="space-y-1.5">{t.data.alternatives.map((a) => <li key={a} className="flex items-center justify-between gap-2 font-bold">{a}<CopyButton text={a} /></li>)}</ul></Card>
             )}
             {t.data.notes.length > 0 && (
-              <Card><p className="mb-2 text-xs font-extrabold uppercase text-stone-500">Bakit ganito?</p>
+              <Card><p className="mb-2 text-xs font-semibold uppercase text-stone-500">Bakit ganito?</p>
                 <ul className="ml-5 list-disc space-y-1 text-sm text-stone-700">{t.data.notes.map((n) => <li key={n}>{n}</li>)}</ul></Card>
             )}
             <SuggestButton languageCode={target} context={`Translator Studio (${register}, ${spelling}, to ${talkingTo}): "${text}"`} original={t.data.translation} />
           </>
         )}
         {!t.loading && !t.data && !t.error && (
-          <Card className="flex items-center gap-3 bg-sun-50"><Mascot size={56} /><p className="text-stone-600">Type something, set the dials, and I'll say it the way people actually talk.</p></Card>
+          <Card className="flex items-center gap-3 bg-amber-50"><Mascot size={56} /><p className="text-stone-600">Type something, set the dials, and I'll say it the way people actually talk.</p></Card>
         )}
       </div>
     </div>
@@ -131,13 +131,13 @@ function DetectTab({ languages }: { languages: Language[] }) {
         {!d.loading && d.data && (
           <>
             <Card className="animate-pop text-center">
-              <p className="text-xs font-extrabold uppercase text-stone-500">Tunog Tao score</p>
-              <p className={cx("font-display text-6xl font-extrabold", score >= 75 ? "text-banig-600" : score >= 45 ? "text-amber-600" : "text-jeep-600")}>{score}</p>
-              <div className="mx-auto mt-2 h-3 max-w-xs overflow-hidden rounded-full bg-gradient-to-r from-jeep-500 via-sun-400 to-banig-500" aria-hidden>
+              <p className="text-xs font-semibold uppercase text-stone-500">Tunog Tao score</p>
+              <p className={cx("font-display text-6xl font-bold", score >= 75 ? "text-emerald-600" : score >= 45 ? "text-amber-600" : "text-brand-700")}>{score}</p>
+              <div className="mx-auto mt-2 h-3 max-w-xs overflow-hidden rounded-full bg-gradient-to-r from-brand-600 via-amber-400 to-emerald-500" aria-hidden>
                 <div className="h-full border-r-4 border-ink" style={{ width: `${score}%` }} />
               </div>
               <div className="mx-auto flex max-w-xs justify-between text-xs font-bold text-stone-500"><span>🤖 Tunog AI</span><span>Tunog tao 🗣️</span></div>
-              <p className="mt-2 text-xl font-extrabold">{d.data.verdict}</p>
+              <p className="mt-2 text-xl font-semibold">{d.data.verdict}</p>
             </Card>
             {d.data.stiff_spans.length > 0 && (
               <Card className="space-y-3">
@@ -145,7 +145,7 @@ function DetectTab({ languages }: { languages: Language[] }) {
                 <ul className="space-y-2">
                   {d.data.stiff_spans.map((s, i) => (
                     <li key={i} className="rounded-2xl bg-stone-50 p-3 text-sm">
-                      <p><span className="font-bold text-jeep-600 line-through">{s.text}</span> → <span className="font-extrabold text-banig-600">{s.casual_rewrite}</span></p>
+                      <p><span className="font-bold text-brand-700 line-through">{s.text}</span> → <span className="font-semibold text-emerald-600">{s.casual_rewrite}</span></p>
                       <p className="text-stone-600">{s.why}</p>
                     </li>
                   ))}
@@ -174,8 +174,8 @@ function NormalizeTab() {
         {n.loading && <Thinking>Dine-decode...</Thinking>}
         {!n.loading && n.data && (
           <Card className="animate-pop space-y-3">
-            <p className="text-xs font-extrabold uppercase text-sky-600">{n.data.detected_language}</p>
-            <p className="font-display text-2xl font-extrabold">{n.data.standard_form}</p>
+            <p className="text-xs font-semibold uppercase text-brand-600">{n.data.detected_language}</p>
+            <p className="font-display text-2xl font-bold">{n.data.standard_form}</p>
             <p className="text-stone-600">“{n.data.meaning_en}”</p>
             {n.data.tokens.length > 0 && (
               <table className="w-full text-sm">
@@ -207,7 +207,7 @@ function LaughTab() {
         {l.loading && <Thinking>HAHAHA wait lang...</Thinking>}
         {!l.loading && l.data && (
           <Card className="animate-pop text-center">
-            <p className="font-display text-5xl font-extrabold break-all">{l.data.laugh}</p>
+            <p className="font-display text-5xl font-bold break-all">{l.data.laugh}</p>
             <p className="mt-3 text-stone-600">{l.data.meaning}</p>
             <div className="mt-2"><CopyButton text={l.data.laugh} /></div>
           </Card>

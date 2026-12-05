@@ -36,7 +36,7 @@ export default function CoursesPage({ onOpen }: { onOpen: (id: string) => void }
           </thead>
           <tbody>
             {list.map((c) => (
-              <tr key={c.course_id} onClick={() => onOpen(c.course_id)} className="cursor-pointer border-t border-stone-100 hover:bg-sun-50">
+              <tr key={c.course_id} onClick={() => onOpen(c.course_id)} className="cursor-pointer border-t border-stone-100 hover:bg-amber-50">
                 <td className="p-3 font-bold"><span className="mr-2" aria-hidden>{c.cover_emoji}</span>{c.title}<div className="text-xs font-normal text-stone-400">{c.course_id} · {c.slug}</div></td>
                 <td className="p-3">{c.language_name}</td>
                 <td className="p-3"><Pill>{c.course_type.replace("_", " ")}</Pill></td>

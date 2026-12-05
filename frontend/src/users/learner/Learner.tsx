@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { BookOpen, Flame, Home, MessagesSquare, SlidersHorizontal, Sparkles, UserRound, Vote } from "lucide-react";
 import RoleShell, { type NavItem } from "../../components/RoleShell";
 import { usePage } from "../../lib/usePage";
 import { api } from "../../lib/axios";
 import type { Badge, Certificate, Level, SafeUser } from "../../interface";
 import { currentUser } from "../../lib/session";
+import { CountUp } from "../../components/ui";
 import HomePage from "./pages/HomePage";
 import CatalogPage from "./pages/CatalogPage";
 import CoursePage from "./pages/CoursePage";
@@ -15,12 +17,12 @@ import TamaBaPage from "./pages/TamaBaPage";
 
 export type LearnerPage = "home" | "courses" | "course" | "lesson" | "studio" | "chat" | "tama-ba" | "profile";
 const NAV: NavItem<LearnerPage>[] = [
-  { page: "home", label: "Home", icon: "🏠" },
-  { page: "courses", label: "Courses", icon: "🛺" },
-  { page: "studio", label: "Studio", icon: "🎛️" },
-  { page: "chat", label: "Chat", icon: "💬" },
-  { page: "tama-ba", label: "Tama ba?", icon: "🗳️" },
-  { page: "profile", label: "Profile", icon: "🏅" },
+  { page: "home", label: "Home", icon: <Home /> },
+  { page: "courses", label: "Courses", icon: <BookOpen /> },
+  { page: "studio", label: "Studio", icon: <SlidersHorizontal /> },
+  { page: "chat", label: "Chat", icon: <MessagesSquare /> },
+  { page: "tama-ba", label: "Tama ba?", icon: <Vote /> },
+  { page: "profile", label: "Profile", icon: <UserRound /> },
 ];
 
 export interface ProfileData {
@@ -50,9 +52,13 @@ export default function Learner() {
   const user = profile?.user ?? currentUser();
   const navPage: LearnerPage = page === "course" || page === "lesson" ? "courses" : page;
   const badge = (
-    <div className="flex items-center gap-2 text-sm font-extrabold">
-      <span title="Tuloy-tuloy streak" className="rounded-full bg-orange-100 px-2.5 py-1 text-orange-700">🔥 {user?.streak_days ?? 0}</span>
-      <span title="XP" className="rounded-full bg-sun-100 px-2.5 py-1 text-amber-800">⭐ {user?.xp ?? 0}</span>
+    <div className="flex items-center gap-1.5 text-sm font-semibold">
+      <button onClick={() => go("profile")} title={`${user?.streak_days ?? 0}-day streak`} className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-orange-600 ring-1 ring-stone-200 transition hover:ring-orange-300">
+        <Flame className="size-4" aria-hidden /><CountUp value={user?.streak_days ?? 0} /><span className="sr-only">day streak</span>
+      </button>
+      <button onClick={() => go("profile")} title="Total XP" className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-brand-700 ring-1 ring-stone-200 transition hover:ring-brand-300">
+        <Sparkles className="size-4" aria-hidden /><CountUp value={user?.xp ?? 0} /><span className="sr-only">XP</span>
+      </button>
     </div>
   );
   return (

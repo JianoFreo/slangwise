@@ -65,8 +65,8 @@ export default function PersonasPage() {
           <Card key={p.persona_id} className="space-y-2">
             <div className="flex items-center gap-3">
               <span className="text-4xl" aria-hidden>{p.avatar_emoji}</span>
-              <div className="flex-1"><p className="font-display text-xl font-extrabold">{p.name}</p>
-                <div className="flex flex-wrap gap-1"><StatusPill status={p.status} /><Pill tone="sky">{p.language_code}</Pill><Pill>{p.register}</Pill><Pill>{p.spelling_style}</Pill></div></div>
+              <div className="flex-1"><p className="font-display text-xl font-bold">{p.name}</p>
+                <div className="flex flex-wrap gap-1"><StatusPill status={p.status} /><Pill tone="brand">{p.language_code}</Pill><Pill>{p.register}</Pill><Pill>{p.spelling_style}</Pill></div></div>
             </div>
             <p className="text-sm text-stone-600">{p.scenario}</p>
             <div className="flex gap-2">

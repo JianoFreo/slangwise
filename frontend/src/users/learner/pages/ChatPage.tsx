@@ -37,7 +37,7 @@ export default function ChatPage({ sessionId }: { sessionId: string | null }) {
           <Card key={p.persona_id} className="flex flex-col gap-3">
             <div className="flex items-center gap-3">
               <span className="text-5xl" aria-hidden>{p.avatar_emoji}</span>
-              <div><p className="font-display text-xl font-extrabold">{p.name}</p><div className="flex flex-wrap gap-1"><Pill tone="sky">{p.language_name}</Pill><Pill>{p.register}</Pill></div></div>
+              <div><p className="font-display text-xl font-bold">{p.name}</p><div className="flex flex-wrap gap-1"><Pill tone="brand">{p.language_name}</Pill><Pill>{p.register}</Pill></div></div>
             </div>
             <p className="text-sm text-stone-600">{p.scenario}</p>
             <Button className="mt-auto" loading={busy === p.persona_id} onClick={() => start({ persona_id: p.persona_id })}>Chat with {p.name.split(" ")[0]}</Button>
@@ -46,7 +46,7 @@ export default function ChatPage({ sessionId }: { sessionId: string | null }) {
       </div>
       {(sessions.data?.sessions.length ?? 0) > 0 && (
         <section>
-          <h2 className="mb-2 font-display text-xl font-extrabold">Recent chats</h2>
+          <h2 className="mb-2 font-display text-xl font-bold">Recent chats</h2>
           <ul className="space-y-2">
             {sessions.data!.sessions.map((s) => (
               <li key={s.session_id}>

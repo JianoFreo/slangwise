@@ -40,3 +40,17 @@ export namespace ListEntries {
   export interface response { entries: Record<string, unknown>[]; total: number }
   export interface error { message: string }
 }
+
+export const ReviewSchema = z.object({
+  decision: z.enum(["approve", "reject", "stale", "pending_review"]),
+  note: z.string().trim().max(500).optional(),
+  patch: EntryFields.partial().optional(),
+});
+export const CreateEntrySchema = EntryFields.extend({ status: z.enum(["pending_review", "approved", "draft"]).optional() });
+
+export namespace ReviewEntry {
+  export type params = { entryId: string };
+  export type body = z.infer<typeof ReviewSchema>;
+  export interface response { entry: Record<string, unknown> }
+  export interface error { message: string }
+}

@@ -6,6 +6,7 @@ import * as post from "../controllers/learner/postRequests.controller.js";
 import * as upd from "../controllers/learner/updateRequests.controller.js";
 import * as ai from "../controllers/learner/aiRequests.controller.js";
 import * as chat from "../controllers/learner/chatRequests.controller.js";
+import * as vote from "../controllers/learner/voteRequests.controller.js";
 import { aiRateLimit } from "../middlewares/aiRateLimit.middleware.js";
 
 const router = Router();
@@ -35,5 +36,9 @@ router.post("/chat/sessions", chat.startSession);
 router.get("/chat/:sessionId", chat.getSession);
 router.post("/chat/:sessionId/message", aiRateLimit, chat.sendMessage);
 router.post("/chat/:sessionId/finish", aiRateLimit, chat.finishSession);
+
+// "Tama ba?" voting (learners weight 1, contributors/admins weight 3)
+router.get("/votes/next", vote.nextPair);
+router.post("/votes/:pairId", vote.castVote);
 
 export default router;
