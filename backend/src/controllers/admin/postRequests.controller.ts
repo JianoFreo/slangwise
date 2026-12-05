@@ -1,0 +1,62 @@
+import type { Request, Response } from "express";
+import { sql } from "../../config/db.js";
+import { parseOr400 } from "../../utils/validate.js";
+import { logActivity } from "../../utils/activityLogger.js";
+import { CourseCreateSchema, UnitSchema, LessonSchema, ExerciseSchema, type CreateCourse, type CreateExercise } from "./dto/course.dto.js";
+
+const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").slice(0, 70);
+
+export async function createCourse(req: Request<{}, CreateCourse.response | CreateCourse.error, CreateCourse.body>, res: Response<CreateCourse.response | CreateCourse.error>) {
+  const b = parseOr400(CourseCreateSchema, req.body, res);
+  if (!b) return;
+  const [lang] = await sql`SELECT 1 FROM languages WHERE language_code = ${b.language_code}`;
+  if (!lang) return res.status(400).json({ message: "Unknown language" });
+  let slug = b.slug ?? slugify(b.title);
+  const [taken] = await sql`SELECT 1 FROM courses WHERE slug = ${slug}`;
+  if (taken) slug = `${slug}-${Date.now().toString(36)}`;
+  const [course] = await sql`
+    INSERT INTO courses (language_code, title, slug, description, course_type, category, level, estimated_days, cover_emoji, certificate_title, created_by)
+    VALUES (${b.language_code}, ${b.title}, ${slug}, ${b.description ?? null}, ${b.course_type}, ${b.category}, ${b.level},
+            ${b.estimated_days}, ${b.cover_emoji}, ${b.certificate_title ?? null}, ${req.user!.user_id})
+    RETURNING *`;
+  await logActivity(req.user!.user_id, "course.create", { target_type: "course", target_id: course.course_id });
+  res.status(201).json({ course });
+}
+
+export async function createUnit(req: Request<{ courseId: string }>, res: Response) {
+  const b = parseOr400(UnitSchema, req.body, res);
+  if (!b) return;
+  const [unit] = await sql`
+    INSERT INTO units (course_id, title, situation, display_order)
+    SELECT course_id, ${b.title}, ${b.situation ?? null},
+           COALESCE((SELECT max(display_order) + 1 FROM units WHERE course_id = ${req.params.courseId}), 1)
+    FROM courses WHERE course_id = ${req.params.courseId} RETURNING *`;
+  if (!unit) return res.status(404).json({ message: "Course not found" });
+  res.status(201).json({ unit: { ...unit, lessons: [] } });
+}
+
+export async function createLesson(req: Request<{ unitId: string }>, res: Response) {
+  const b = parseOr400(LessonSchema, req.body, res);
+  if (!b) return;
+  const [lesson] = await sql`
+    INSERT INTO lessons (unit_id, title, intro_md, xp_reward, is_boss, boss_persona_id, boss_pass_score, boss_min_turns, display_order)
+    SELECT unit_id, ${b.title}, ${b.intro_md ?? null}, ${b.xp_reward}, ${b.is_boss}, ${b.boss_persona_id ?? null},
+           ${b.boss_pass_score}, ${b.boss_min_turns},
+           COALESCE((SELECT max(display_order) + 1 FROM lessons WHERE unit_id = ${req.params.unitId}), 1)
+    FROM units WHERE unit_id = ${req.params.unitId} RETURNING *`;
+  if (!lesson) return res.status(404).json({ message: "Unit not found" });
+  res.status(201).json({ lesson: { ...lesson, exercises: [] } });
+}
+
+export async function createExercise(req: Request<CreateExercise.params, CreateExercise.response | CreateExercise.error, CreateExercise.body>, res: Response<CreateExercise.response | CreateExercise.error>) {
+  const b = parseOr400(ExerciseSchema, req.body, res);
+  if (!b) return;
+  const aiGraded = b.ai_graded ?? (b.type === "fix_the_textbook" || b.type === "translate_casual");
+  const [exercise] = await sql`
+    INSERT INTO exercises (lesson_id, type, prompt, content, linked_entry_ids, ai_graded, display_order)
+    SELECT lesson_id, ${b.type}, ${b.prompt}, ${JSON.stringify(b.content)}::jsonb, ${b.linked_entry_ids}::text[], ${aiGraded},
+           COALESCE((SELECT max(display_order) + 1 FROM exercises WHERE lesson_id = ${req.params.lessonId}), 1)
+    FROM lessons WHERE lesson_id = ${req.params.lessonId} RETURNING *`;
+  if (!exercise) return res.status(404).json({ message: "Lesson not found" });
+  res.status(201).json({ exercise });
+}
