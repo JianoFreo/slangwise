@@ -1,4 +1,5 @@
 import axios, { AxiosError } from "axios";
+import { appPath } from "./session";
 
 export const api = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL ?? "" }); // "" = same origin
 
@@ -13,7 +14,7 @@ api.interceptors.response.use(
     const url = err.config?.url ?? "";
     if (err.response?.status === 401 && !url.includes("/auth/login")) {
       sessionStorage.clear();
-      window.location.assign("/login");
+      window.location.assign(appPath("/login"));
     }
     return Promise.reject(err);
   },

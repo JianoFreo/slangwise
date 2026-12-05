@@ -36,17 +36,18 @@ def fold_weight_norm(model):
 
 
 def export_onnx(repo, work):
-    from optimum.exporters.onnx import main_export
+    from optimum.exporters.onnx import onnx_export_from_model
     from transformers import AutoTokenizer, VitsModel
 
-    folded = os.path.join(work, "folded")
+    folded = os.path.join(work, "tokenizer")
+    AutoTokenizer.from_pretrained(repo).save_pretrained(folded)
     model = VitsModel.from_pretrained(repo).eval()
     fold_weight_norm(model)
-    model.save_pretrained(folded)
-    AutoTokenizer.from_pretrained(repo).save_pretrained(folded)
     onnx_dir = os.path.join(work, "onnx")
+    # export straight from memory: saving and reloading the folded model re-adds weight norm with
+    # random weights (the result is all-NaN audio).
     # validation is skipped on purpose: VITS draws random noise, so every run's audio length differs slightly
-    main_export(folded, output=onnx_dir, task="text-to-audio", do_validation=False)
+    onnx_export_from_model(model, output=onnx_dir, task="text-to-audio", do_validation=False)
     return folded, onnx_dir
 
 

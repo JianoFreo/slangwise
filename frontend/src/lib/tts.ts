@@ -3,12 +3,13 @@ import { toast } from "../components/ui";
 
 /*
  * Voice priority:
- *  1. SapinSapin Filipino voice, in the browser (free, no key; first use downloads the model once, then it's cached)
+ *  1. Filipino voice in the browser (Meta MMS Tagalog/Cebuano from public/voices/, free, no server;
+ *     first use downloads ~38 MB once, then the browser caches it)
  *  2. server voice (ElevenLabs if a key is set, or the local MMS service)
  *  3. the browser's built-in voice
  */
-// SapinSapin's ONNX export currently fails in Transformers.js (missing merged decoder, stop-token issue): off until fixed.
-const SAPINSAPIN_IN_BROWSER = false;
+type Voice = "tgl" | "ceb";
+const voiceFor = (languageCode: string): Voice => (languageCode === "ceb" ? "ceb" : "tgl");
 let worker: Worker | null = null;
 let nextId = 0;
 const pending = new Map<number, { resolve: (v: { audio: Float32Array; rate: number }) => void; reject: (e: Error) => void }>();
@@ -31,16 +32,15 @@ function getWorker() {
 }
 
 /** Start downloading the voice model in the background (call when a page with audio opens). */
-export function warmUpVoice() {
-  if (!SAPINSAPIN_IN_BROWSER) return;
-  try { getWorker().postMessage({ warm: true }); } catch { /* workers unsupported */ }
+export function warmUpVoice(languageCode = "tl-taglish") {
+  try { getWorker().postMessage({ warm: voiceFor(languageCode) }); } catch { /* workers unsupported */ }
 }
 
-function synthInBrowser(text: string) {
+function synthInBrowser(text: string, languageCode: string) {
   return new Promise<{ audio: Float32Array; rate: number }>((resolve, reject) => {
     const id = ++nextId;
     pending.set(id, { resolve, reject });
-    getWorker().postMessage({ id, text });
+    getWorker().postMessage({ id, text, voice: voiceFor(languageCode) });
     setTimeout(() => { if (pending.delete(id)) reject(new Error("voice timeout")); }, 120_000);
   });
 }
@@ -87,8 +87,8 @@ async function browserVoice(text: string, languageCode: string): Promise<boolean
 
 export async function speakNatural(text: string, languageCode = "tl-taglish") {
   stop();
-  if (SAPINSAPIN_IN_BROWSER) try {
-    const { audio, rate } = await synthInBrowser(text);
+  try {
+    const { audio, rate } = await synthInBrowser(text, languageCode);
     ctx ??= new AudioContext();
     if (ctx.state === "suspended") await ctx.resume();
     const buf = ctx.createBuffer(1, audio.length, rate);
@@ -100,7 +100,7 @@ export async function speakNatural(text: string, languageCode = "tl-taglish") {
     await new Promise((r) => { currentSource!.onended = r; });
     return;
   } catch (e) {
-    console.warn("SapinSapin voice unavailable, trying server voice:", e);
+    console.warn("Browser Filipino voice unavailable, trying server voice:", e);
   }
   try {
     const r = await api.post("/api/learner/tts", { text, language_code: languageCode }, { responseType: "blob" });
