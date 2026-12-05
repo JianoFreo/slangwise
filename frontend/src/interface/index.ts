@@ -213,7 +213,8 @@ export interface ChatSession {
   summary: string | null;
   persona: Persona;
   messages: ChatMessage[];
-  boss?: { pass_score: number; min_turns: number; lesson_title: string } | null;
+  boss?: { pass_score: number; min_turns: number; lesson_title: string; course_id: string } | null;
+  is_sandbox?: boolean;
 }
 export interface Certificate {
   certificate_id: string;

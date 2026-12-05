@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { sql } from "../../config/db.js";
 import { parseOr400 } from "../../utils/validate.js";
 import { logActivity } from "../../utils/activityLogger.js";
+import { PersonaSchema } from "./dto/persona.dto.js";
 import { CourseCreateSchema, UnitSchema, LessonSchema, ExerciseSchema, type CreateCourse, type CreateExercise } from "./dto/course.dto.js";
 
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").slice(0, 70);
@@ -59,4 +60,29 @@ export async function createExercise(req: Request<CreateExercise.params, CreateE
     FROM lessons WHERE lesson_id = ${req.params.lessonId} RETURNING *`;
   if (!exercise) return res.status(404).json({ message: "Lesson not found" });
   res.status(201).json({ exercise });
+}
+
+export async function createPersona(req: Request, res: Response) {
+  const b = parseOr400(PersonaSchema, req.body, res);
+  if (!b) return;
+  const [persona] = await sql`
+    INSERT INTO personas (name, language_code, register, spelling_style, system_prompt, scenario, opening_line, avatar_emoji, status)
+    VALUES (${b.name}, ${b.language_code}, ${b.register}, ${b.spelling_style}, ${b.system_prompt}, ${b.scenario},
+            ${b.opening_line ?? null}, ${b.avatar_emoji}, ${b.status})
+    RETURNING *`;
+  await logActivity(req.user!.user_id, "persona.create", { target_type: "persona", target_id: persona.persona_id });
+  res.status(201).json({ persona });
+}
+
+/** "Test chat" sandbox: a throwaway session owned by the admin; uses the normal chat endpoints. */
+export async function createPersonaSandbox(req: Request<{ personaId: string }>, res: Response) {
+  const [s] = await sql`
+    WITH s AS (INSERT INTO chat_sessions (user_id, persona_id, is_sandbox)
+               SELECT ${req.user!.user_id}, persona_id, TRUE FROM personas WHERE persona_id = ${req.params.personaId}
+               RETURNING session_id, persona_id),
+    m AS (INSERT INTO chat_messages (session_id, sender, text)
+          SELECT s.session_id, 'persona', p.opening_line FROM s JOIN personas p USING (persona_id) WHERE p.opening_line IS NOT NULL)
+    SELECT session_id FROM s`;
+  if (!s) return res.status(404).json({ message: "Persona not found" });
+  res.status(201).json({ session_id: s.session_id });
 }

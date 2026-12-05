@@ -5,6 +5,7 @@ import * as get from "../controllers/learner/getRequests.controller.js";
 import * as post from "../controllers/learner/postRequests.controller.js";
 import * as upd from "../controllers/learner/updateRequests.controller.js";
 import * as ai from "../controllers/learner/aiRequests.controller.js";
+import * as chat from "../controllers/learner/chatRequests.controller.js";
 import { aiRateLimit } from "../middlewares/aiRateLimit.middleware.js";
 
 const router = Router();
@@ -26,5 +27,13 @@ router.post("/ai/translate", aiRateLimit, ai.translateHandler);
 router.post("/ai/detect", aiRateLimit, ai.detectHandler);
 router.post("/ai/normalize", aiRateLimit, ai.normalizeHandler);
 router.post("/ai/laugh", aiRateLimit, ai.laughHandler);
+
+// personas + chat (boss fights use lesson_id)
+router.get("/personas", chat.listPersonas);
+router.get("/chat/sessions", chat.listMySessions);
+router.post("/chat/sessions", chat.startSession);
+router.get("/chat/:sessionId", chat.getSession);
+router.post("/chat/:sessionId/message", aiRateLimit, chat.sendMessage);
+router.post("/chat/:sessionId/finish", aiRateLimit, chat.finishSession);
 
 export default router;

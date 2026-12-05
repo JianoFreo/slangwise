@@ -83,13 +83,13 @@ export namespace CreateCourse {
   export interface error { message: string }
 }
 export namespace UpdateCourseStatus {
-  export interface params { courseId: string }
+  export type params = { courseId: string };
   export type body = z.infer<typeof CourseStatusSchema>;
   export interface response { course: Record<string, unknown> }
   export interface error { message: string; problems?: string[] }
 }
 export namespace CreateExercise {
-  export interface params { lessonId: string }
+  export type params = { lessonId: string };
   export type body = z.infer<typeof ExerciseSchema>;
   export interface response { exercise: Record<string, unknown> }
   export interface error { message: string }

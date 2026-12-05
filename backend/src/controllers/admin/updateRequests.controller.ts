@@ -5,6 +5,7 @@ import { parseOr400 } from "../../utils/validate.js";
 import { updateRow } from "../../utils/patch.js";
 import { logActivity } from "../../utils/activityLogger.js";
 import { getCourseTree, publishProblems } from "../../utils/courseTree.js";
+import { PersonaUpdateSchema } from "./dto/persona.dto.js";
 import {
   CourseUpdateSchema, CourseStatusSchema, UnitSchema, LessonUpdateSchema, ExerciseSchema, OrderSchema, PathCoursesSchema,
   type UpdateCourseStatus,
@@ -158,4 +159,13 @@ export async function updateLanguage(req: Request<{ code: string }>, res: Respon
   if (!language) return res.status(404).json({ message: "Language not found" });
   await logActivity(req.user!.user_id, "language.update", { target_type: "language", target_id: req.params.code, metadata: b });
   res.json({ language });
+}
+
+export async function updatePersona(req: Request<{ personaId: string }>, res: Response) {
+  const b = parseOr400(PersonaUpdateSchema, req.body, res);
+  if (!b) return;
+  const persona = await updateRow("personas", "persona_id", req.params.personaId, b);
+  if (!persona) return res.status(404).json({ message: "Persona not found" });
+  await logActivity(req.user!.user_id, "persona.update", { target_type: "persona", target_id: req.params.personaId });
+  res.json({ persona });
 }

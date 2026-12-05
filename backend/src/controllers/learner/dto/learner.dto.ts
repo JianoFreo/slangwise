@@ -10,7 +10,7 @@ export const ProfileUpdateSchema = z.object({
 });
 
 export namespace AttemptExercise {
-  export interface params { exerciseId: string }
+  export type params = { exerciseId: string };
   export type body = z.infer<typeof AttemptSchema>;
   export interface response {
     attempt_id: string;
@@ -26,7 +26,7 @@ export namespace AttemptExercise {
   export interface error { message: string }
 }
 export namespace CompleteLesson {
-  export interface params { lessonId: string }
+  export type params = { lessonId: string };
   export type body = z.infer<typeof CompleteLessonSchema>;
   export interface response {
     score: number; passed: boolean; xp_earned: number; total_xp: number; streak_days: number;

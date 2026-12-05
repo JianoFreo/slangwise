@@ -37,5 +37,8 @@ router.delete("/exercises/:exerciseId", del.deleteExercise);
 
 // personas (read for boss pickers; full management added with chat)
 router.get("/personas", get.listPersonas);
+router.post("/personas", post.createPersona);
+router.patch("/personas/:personaId", upd.updatePersona);
+router.post("/personas/:personaId/sandbox", post.createPersonaSandbox);
 
 export default router;
