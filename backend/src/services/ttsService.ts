@@ -17,6 +17,9 @@ const PYTHON = process.platform === "win32"
   : path.join(ROOT, "tts", ".venv", "bin", "python");
 
 let child: ChildProcess | null = null;
+// false once we know there is no voice service to call (local URL, nothing running, nothing to start: e.g. on Render)
+let available = true;
+export const voiceServiceAvailable = () => available;
 
 const isLocal = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(url);
 
@@ -36,7 +39,8 @@ export async function startTtsService() {
     return;
   }
   if (!fs.existsSync(PYTHON) || !fs.existsSync(SCRIPT)) {
-    console.warn(`Voice: TTS service not started (missing ${fs.existsSync(SCRIPT) ? PYTHON : SCRIPT}). Set it up with: python -m venv tts/.venv, then pip install -r tts/requirements.txt`);
+    available = false;
+    console.log("Voice: no TTS service here (tts/.venv not set up), so audio uses the browser voice. Set TTS_URL to a hosted voice service to change that.");
     return;
   }
   console.log("Voice: starting the Filipino TTS service (first start can take a minute)...");

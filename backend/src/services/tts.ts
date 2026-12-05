@@ -1,5 +1,6 @@
 import { ENV } from "../config/env.js";
 import { sapinsapinSpeak } from "./sapinsapinTts.js";
+import { voiceServiceAvailable } from "./ttsService.js";
 
 /** Dataset language -> MMS voice. Taglish/Tagalog use the Tagalog voice (English words get a natural Filipino accent). */
 const MMS: Record<string, string> = { "tl-taglish": "tgl", "tl-casual": "tgl", "fil-formal": "tgl", ceb: "ceb", ilo: "ilo", hil: "hil", pam: "pam", war: "war", bik: "bik" };
@@ -22,7 +23,7 @@ export async function synthesize(text: string, languageCode: string): Promise<{ 
       else console.warn("ElevenLabs TTS failed", r.status);
     } catch (e) { console.warn("ElevenLabs TTS error", e); }
   }
-  if (!out) {
+  if (!out && voiceServiceAvailable()) {
     // Meta MMS-TTS voices (native speakers), served by tts/server.py
     try {
       const r = await fetch(`${ENV.TTS_URL}/tts`, {

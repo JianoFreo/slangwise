@@ -1,0 +1,30 @@
+# Render Blueprint: one free web service runs the whole app (the backend also serves the built frontend).
+# Render > New > Blueprint > pick this repo, then paste the secrets it asks for (sync: false).
+services:
+  - type: web
+    name: slangwise
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      # Neon Postgres connection string (the pooled one)
+      - key: DATABASE_URL
+        sync: false
+      # free key from aistudio.google.com/apikey
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_DAILY_LIMIT
+        value: "60"
+      # Optional hosted Filipino voice (Hugging Face Space). Without it, audio uses the browser's voice.
+      # - key: TTS_URL
+      #   sync: false
+      # - key: TTS_TOKEN
+      #   sync: false

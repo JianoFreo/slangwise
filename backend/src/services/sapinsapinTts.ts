@@ -6,8 +6,11 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import ort from "onnxruntime-node";
-import { AutoTokenizer, type PreTrainedTokenizer } from "@huggingface/transformers";
+// The heavy runtimes load only when SapinSapin is switched on (SAPINSAPIN_TTS=1), so a
+// deployment that doesn't use it (e.g. Render's 512 MB free plan) never pays for them.
+import type * as Ort from "onnxruntime-node";
+import type { PreTrainedTokenizer } from "@huggingface/transformers";
+let ort: typeof Ort;
 
 const REPO = "https://huggingface.co/sapinsapin/speecht5_tts-fsc-ONNX/resolve/main/onnx/";
 const SPEAKER_URL = "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/speaker_embeddings.bin";
@@ -15,7 +18,7 @@ const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.c
 const FILES = { encoder: "encoder_model_quantized.onnx", decoder: "decoder_model.onnx", vocoder: "decoder_postnet_and_vocoder.onnx" };
 const SAMPLE_RATE = 16000;
 
-interface Model { enc: ort.InferenceSession; dec: ort.InferenceSession; voc: ort.InferenceSession; tok: PreTrainedTokenizer; spk: Float32Array }
+interface Model { enc: Ort.InferenceSession; dec: Ort.InferenceSession; voc: Ort.InferenceSession; tok: PreTrainedTokenizer; spk: Float32Array }
 let model: Promise<Model> | null = null;
 
 async function download(url: string, file: string) {
@@ -31,6 +34,9 @@ async function download(url: string, file: string) {
 
 function load(): Promise<Model> {
   model ??= (async () => {
+    const mod = await import("onnxruntime-node"); // CommonJS package: the API may sit on .default
+    ort = (mod.default ?? mod) as unknown as typeof Ort;
+    const { AutoTokenizer } = await import("@huggingface/transformers");
     fs.mkdirSync(DIR, { recursive: true });
     const [e, d, v, s] = await Promise.all([
       download(REPO + FILES.encoder, FILES.encoder), download(REPO + FILES.decoder, FILES.decoder),
@@ -56,7 +62,7 @@ async function sentence(m: Model, text: string): Promise<Float32Array> {
   const ids = m.tok(text).input_ids;
   const e = await m.enc.run({ input_ids: new ort.Tensor("int64", BigInt64Array.from(ids.data as ArrayLike<bigint>, (x) => BigInt(x)), ids.dims) });
   const spk = new ort.Tensor("float32", m.spk, [1, 512]);
-  let seq: ort.Tensor = new ort.Tensor("float32", new Float32Array(80), [1, 1, 80]);
+  let seq: Ort.Tensor = new ort.Tensor("float32", new Float32Array(80), [1, 1, 80]);
   const steps = Math.min(Math.ceil(ids.dims[1] * 2.4), 400); // ~2 frames per step
   const frames: Float32Array[] = [];
   for (let i = 0; i < steps; i++) {
