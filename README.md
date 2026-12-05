@@ -28,17 +28,13 @@ Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-sp
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/6b50372c-3cc6-4516-bee0-5b9a1b0c6745" alt="Slangwise screenshot 2"></td>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/b4326083-159d-4905-8d89-9d3e6247b5a4" alt="Slangwise screenshot 3"></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="https://github.com/user-attachments/assets/ccd9d525-9c9f-47c7-8aee-671d146071b8" alt="Slangwise screenshot 4"></td>
-    <td width="50%"><img width="1512" height="722" alt="image" src="https://github.com/user-attachments/assets/85ba6169-91a9-4dee-90d2-c58df4e88ffa" />
-</td>
-  </tr>
-</table>
+<img src="https://github.com/user-attachments/assets/6b50372c-3cc6-4516-bee0-5b9a1b0c6745" alt="Slangwise screenshot 2" width="100%">
+
+<img src="https://github.com/user-attachments/assets/b4326083-159d-4905-8d89-9d3e6247b5a4" alt="Slangwise screenshot 3" width="100%">
+
+<img src="https://github.com/user-attachments/assets/ccd9d525-9c9f-47c7-8aee-671d146071b8" alt="Slangwise screenshot 4" width="100%">
+
+<img src="https://github.com/user-attachments/assets/85ba6169-91a9-4dee-90d2-c58df4e88ffa" alt="Slangwise screenshot 5" width="100%">
 
 ---
 
