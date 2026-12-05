@@ -34,6 +34,8 @@ export const ENV = {
   TTS_URL: (process.env.TTS_URL ?? "http://localhost:5100").replace(/\/$/, ""),
   // SapinSapin's ONNX voice currently produces a buzz, so it is off unless SAPINSAPIN_TTS=1
   SAPINSAPIN_TTS: process.env.SAPINSAPIN_TTS === "1",
+  // start tts/server.py together with the backend (set TTS_AUTOSTART=0 to run it yourself)
+  TTS_AUTOSTART: process.env.TTS_AUTOSTART !== "0",
   AI_MODEL: process.env.AI_MODEL ?? "claude-sonnet-5-5",
   AI_FAST_MODEL: process.env.AI_FAST_MODEL ?? "claude-haiku-5-5",
   AI_DAILY_LIMIT: Number(process.env.AI_DAILY_LIMIT ?? 60),
