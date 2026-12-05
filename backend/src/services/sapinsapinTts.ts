@@ -72,7 +72,17 @@ async function sentence(m: Model, text: string): Promise<Float32Array> {
   return w.waveform.data as Float32Array;
 }
 
-function wav(samples: Float32Array) {
+/** The model's raw output peaks at ~3% of full scale (practically inaudible): scale it up to ~90%. */
+function normalize(samples: Float32Array) {
+  let peak = 0;
+  for (const v of samples) peak = Math.max(peak, Math.abs(v));
+  if (peak < 1e-4) return samples; // silence: nothing to amplify
+  const gain = Math.min(0.9 / peak, 40); // cap so near-silent noise isn't blown up
+  return samples.map((v) => v * gain);
+}
+
+function wav(raw: Float32Array) {
+  const samples = normalize(raw);
   const pcm = Buffer.alloc(samples.length * 2);
   samples.forEach((v, i) => pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), i * 2));
   const h = Buffer.alloc(44);
