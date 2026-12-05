@@ -1,66 +1,177 @@
+import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
-import { Button } from "../components/ui";
+import { ArrowRight, BookOpen, Check, MessagesSquare, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Button, cx } from "../components/ui";
 import Mascot, { Logo } from "../components/Mascot";
 import { homeFor } from "../lib/session";
 import type { Role } from "../interface";
 
-const EXAMPLES = [
-  { textbook: "Ako ay nagagalak na makilala ka.", totoo: "Uy, nice to meet you!" },
-  { textbook: "Hindi na ako pupunta, ako ay pagod na.", totoo: "d na q ppnta, pgod n tlga aq" },
-  { textbook: "Mamaya na lamang.", totoo: "Mamaya na lang. (= probably never 😅)" },
-];
+const PHRASES = [
+  {
+    en: "I'm not going anymore, I'm really tired.",
+    styles: {
+      Textbook: "Hindi na ako pupunta, ako ay pagod na.",
+      Casual: "Di na ako pupunta, pagod na talaga ako.",
+      Texting: "d na q ppnta, pgod n tlga aq",
+      "Gen Z": "skip muna ako bes, drained na me fr",
+    },
+  },
+  {
+    en: "Nice to meet you!",
+    styles: {
+      Textbook: "Ako ay nagagalak na makilala ka.",
+      Casual: "Uy, nice to meet you!",
+      Texting: "uy nice 2 meet u!!",
+      "Gen Z": "omg hiii nice to meet u",
+    },
+  },
+  {
+    en: "Let's eat later.",
+    styles: {
+      Textbook: "Kumain tayo mamaya.",
+      Casual: "Kain tayo mamaya.",
+      Texting: "kain tau mmya",
+      "Gen Z": "lafang later? g?",
+    },
+  },
+] as const;
+type Style = keyof (typeof PHRASES)[number]["styles"];
+const STYLES: Style[] = ["Textbook", "Casual", "Texting", "Gen Z"];
+
+function Demo() {
+  const [p, setP] = useState(0);
+  const [s, setS] = useState<Style>("Casual");
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    if (!auto) return;
+    const t = window.setInterval(() => setS((cur) => STYLES[(STYLES.indexOf(cur) + 1) % STYLES.length]), 2200);
+    return () => window.clearInterval(t);
+  }, [auto]);
+  const phrase = PHRASES[p];
+  const pick = (x: Style) => { setAuto(false); setS(x); };
+  return (
+    <div className="relative">
+      <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-brand-200/60 via-brand-100/30 to-transparent blur-2xl" />
+      <div className="rounded-3xl border border-stone-200/80 bg-white p-5 shadow-lift sm:p-6">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold tracking-wide text-stone-400 uppercase">Try it</p>
+          <div className="flex gap-1">
+            {PHRASES.map((_, i) => (
+              <button key={i} onClick={() => { setP(i); setAuto(false); }} aria-label={`Example ${i + 1}`} aria-pressed={p === i}
+                className={cx("h-1.5 rounded-full transition-all", p === i ? "w-6 bg-brand-600" : "w-1.5 bg-stone-300 hover:bg-stone-400")} />
+            ))}
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-stone-500">English</p>
+        <p className="font-medium">{phrase.en}</p>
+
+        <div role="radiogroup" aria-label="Style" className="mt-5 flex flex-wrap gap-1.5">
+          {STYLES.map((x) => (
+            <button key={x} role="radio" aria-checked={s === x} onClick={() => pick(x)}
+              className={cx("rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition active:scale-95",
+                s === x ? "bg-ink text-white ring-ink" : "bg-white text-stone-600 ring-stone-200 hover:ring-stone-300")}>
+              {x}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 rounded-2xl bg-stone-50 p-4">
+          <p className="text-sm text-stone-500">Filipino, {s.toLowerCase()}</p>
+          <p key={`${p}-${s}`} aria-live="polite" className={cx("mt-1 animate-fade-up font-display text-2xl font-bold leading-snug", s === "Textbook" ? "text-stone-400 line-through decoration-stone-300" : "text-ink")}>
+            {phrase.styles[s]}
+          </p>
+        </div>
+        <div className="mt-4 flex items-center gap-3">
+          <Mascot size={40} mood={s === "Textbook" ? "chill" : "happy"} />
+          <p className="text-sm text-stone-500">{s === "Textbook" ? "Correct, but nobody talks like this." : "This is how people actually say it."}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Landing() {
   const role = sessionStorage.getItem("role") as Role | null;
   if (role && sessionStorage.getItem("token")) return <Navigate to={homeFor(role)} replace />;
   return (
-    <div className="min-h-screen">
-      <div className="jeep-stripe" />
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <Logo />
-        <Link to="/login" className="font-bold text-stone-700 hover:underline">Login</Link>
+    <div className="min-h-screen overflow-x-hidden">
+      <header className="sticky top-0 z-20 border-b border-transparent bg-paper/80 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8">
+          <Logo small />
+          <nav className="flex items-center gap-1">
+            <Link to="/login"><Button variant="ghost" size="sm">Log in</Button></Link>
+            <Link to="/signup"><Button size="sm">Get started</Button></Link>
+          </nav>
+        </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 pb-16">
-        <section className="grid items-center gap-8 py-8 md:grid-cols-2">
-          <div>
-            <h1 className="font-display text-5xl font-bold leading-[1.05] md:text-6xl">
-              Filipino the way we <span className="text-brand-600">actually</span> talk.
+
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-20 md:grid-cols-[1.1fr_1fr] md:px-8 md:pt-20">
+          <div className="animate-fade-up">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200">
+              <Sparkles className="size-3.5 text-brand-600" aria-hidden />AI tutor, reviewed by native speakers
+            </span>
+            <h1 className="mt-5 max-w-[14ch] font-display text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-7xl">
+              Speak Filipino like a <span className="bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent">local</span>.
             </h1>
-            <p className="mt-4 text-lg text-stone-700">
-              Learn Taglish, casual Tagalog and Bisaya from real situations: jeepney rides, sari-sari stores, the barkada GC.
-              No more “Ako ay nagagalak.”
+            <p className="mt-5 max-w-md text-lg text-stone-600">
+              Learn the language people actually use: in chats, at work and with family. Short lessons, real conversations, honest feedback.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/signup"><Button size="lg">Start learning, free</Button></Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/signup"><Button size="lg" className="group">Start free<ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden /></Button></Link>
               <Link to="/login"><Button size="lg" variant="secondary">I have an account</Button></Link>
             </div>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-500">
+              {["Free to start", "5 minutes a day", "Certificate on completion"].map((t) => (
+                <li key={t} className="flex items-center gap-1.5"><Check className="size-4 text-emerald-600" aria-hidden />{t}</li>
+              ))}
+            </ul>
           </div>
-          <div className="flex flex-col items-center gap-4">
-            <Mascot size={150} mood="happy" className="animate-wiggle" />
-            <div className="w-full space-y-3">
-              {EXAMPLES.map((e) => (
-                <div key={e.textbook} className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-stone-200 bg-white text-sm">
-                  <div className="bg-stone-50 p-3"><p className="text-xs font-semibold uppercase text-stone-400">Textbook</p><p className="text-stone-500 line-through decoration-brand-600/60">{e.textbook}</p></div>
-                  <div className="p-3"><p className="text-xs font-semibold uppercase text-emerald-600">Totoo</p><p className="font-bold">{e.totoo}</p></div>
+          <div className="animate-fade-up [animation-delay:120ms]"><Demo /></div>
+        </section>
+
+        <section className="border-t border-stone-200/70 bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-20 md:px-8">
+            <h2 className="max-w-[20ch] font-display text-3xl font-bold sm:text-4xl">Everything you need to sound natural.</h2>
+            <div className="mt-10 grid gap-4 md:grid-cols-3 md:grid-rows-2">
+              <div className="group relative overflow-hidden rounded-3xl bg-ink p-7 text-white md:col-span-2 md:row-span-2">
+                <BookOpen className="size-7 text-brand-300" aria-hidden />
+                <h3 className="mt-6 font-display text-2xl font-bold sm:text-3xl">Courses built around real situations</h3>
+                <p className="mt-3 max-w-md text-white/70">Ordering food, meeting the family, small talk at work. Every course ends with a live conversation you have to win, then a certificate you can share.</p>
+                <div className="mt-8 grid max-w-md gap-2">
+                  {[["Ordering food", 1], ["Meeting the family", 0.6], ["Small talk at work", 0.25]].map(([t, v]) => (
+                    <div key={t as string} className="rounded-xl bg-white/5 p-3 ring-1 ring-white/10 transition group-hover:bg-white/10">
+                      <div className="flex justify-between text-sm"><span>{t}</span><span className="text-white/50 tabular-nums">{Math.round((v as number) * 100)}%</span></div>
+                      <div className="mt-2 h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-brand-400 transition-all duration-700" style={{ width: `${(v as number) * 100}%` }} /></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {[
+                [<SlidersHorizontal key="s" />, "Translator Studio", "Turn any sentence formal, casual or texting-style, and check whether your own message sounds machine-written."],
+                [<MessagesSquare key="m" />, "Practice chats", "Talk with AI characters and get line-by-line notes on what sounded natural."],
+              ].map(([icon, t, d]) => (
+                <div key={t as string} className="rounded-3xl border border-stone-200 p-6 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
+                  <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700 [&_svg]:size-5">{icon}</span>
+                  <h3 className="mt-4 font-display text-lg font-bold">{t}</h3>
+                  <p className="mt-1.5 text-sm text-stone-600">{d}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
-        <section className="grid gap-4 md:grid-cols-3">
-          {[
-            ["🛺", "Real-situation courses", "Survive Manila in 7 days, chat with Tita Baby, beat the boss and get certified."],
-            ["🎛️", "Translator Studio", "Dial the register and the spelling: from Lolo CAPS to Gen Z. Plus the “Tunog AI ba?” detector."],
-            ["🗳️", "Built by real speakers", "Every phrase is reviewed by native speakers. Disagree? Hit “Hindi ganyan magsalita.”"],
-          ].map(([icon, t, d]) => (
-            <div key={t} className="rounded-3xl border-2 border-stone-200 bg-white p-5">
-              <div className="text-3xl" aria-hidden>{icon}</div>
-              <h2 className="mt-2 font-display text-xl font-bold">{t}</h2>
-              <p className="text-stone-600">{d}</p>
+
+        <section className="mx-auto max-w-6xl px-4 py-20 md:px-8">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand-600 p-8 text-white sm:flex-row sm:items-center sm:p-10">
+            <div>
+              <h2 className="font-display text-3xl font-bold">Your first lesson takes 5 minutes.</h2>
+              <p className="mt-2 flex items-center gap-1.5 text-white/80"><ShieldCheck className="size-4" aria-hidden />Every phrase is checked by native speakers.</p>
             </div>
-          ))}
+            <Link to="/signup"><Button size="lg" variant="secondary" className="group">Create free account<ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden /></Button></Link>
+          </div>
         </section>
       </main>
+      <footer className="border-t border-stone-200/70 py-8 text-center text-sm text-stone-500">Slangwise</footer>
     </div>
   );
 }
