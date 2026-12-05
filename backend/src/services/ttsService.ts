@@ -40,7 +40,12 @@ export async function startTtsService() {
     return;
   }
   console.log("Voice: starting the Filipino TTS service (first start can take a minute)...");
-  child = spawn(PYTHON, [SCRIPT], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONUNBUFFERED: "1" } });
+  // PORT must come from TTS_URL: the backend's own PORT would otherwise be inherited
+  const port = new URL(ENV.TTS_URL).port || "5100";
+  child = spawn(PYTHON, [SCRIPT], {
+    cwd: ROOT, stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, PYTHONUNBUFFERED: "1", HOST: "127.0.0.1", PORT: port, TTS_TOKEN: ENV.TTS_TOKEN },
+  });
   const relay = (data: Buffer) => {
     for (const line of data.toString().split(/\r?\n/)) {
       // skip progress bars and library warnings; keep real messages

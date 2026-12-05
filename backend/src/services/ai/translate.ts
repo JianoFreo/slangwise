@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ENV } from "../../config/env.js";
-import { callClaude } from "./client.js";
+import { activeModel, callClaude } from "./client.js";
 import { retrieveEntries, styleAnchors, mergeEntries, formatEntries } from "./retrieval.js";
 import { baseSystemPrompt, languageInfo, TALKING_TO, wrapUser } from "./prompts.js";
 
@@ -42,7 +42,7 @@ Return JSON: {"translation": string, "alternatives": [up to 3 other natural ways
     out = await ask(`
 Your previous answer "${out.translation}" was not in ${lang.name}. Translate it properly this time.`);
   }
-  return { ...out, model: ENV.AI_MODEL, examples_used: entries.map((e) => e.entry_id) };
+  return { ...out, model: activeModel(), examples_used: entries.map((e) => e.entry_id) };
 }
 
 const TAGALOG_WORDS = /\b(hindi|di|ako|ko|ka|mo|ikaw|siya|sya|tayo|kami|kayo|sila|na|pa|lang|naman|ba|yung|ang|ng|sa|dun|doon|dito|bukas|mamaya|ngayon|kasi|talaga|po|ano|pano|paano|wala|meron|may|gusto|tara|sige|oo)\b/i;

@@ -26,7 +26,8 @@ export async function synthesize(text: string, languageCode: string): Promise<{ 
     // Meta MMS-TTS voices (native speakers), served by tts/server.py
     try {
       const r = await fetch(`${ENV.TTS_URL}/tts`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(60_000),
+        method: "POST", signal: AbortSignal.timeout(60_000),
+        headers: { "Content-Type": "application/json", ...(ENV.TTS_TOKEN ? { "X-TTS-Token": ENV.TTS_TOKEN } : {}) },
         body: JSON.stringify({ text, lang: MMS[languageCode] ?? "tgl" }),
       });
       if (r.ok) out = { type: "audio/wav", data: Buffer.from(await r.arrayBuffer()) };

@@ -10,6 +10,16 @@ type Effort = "low" | "medium" | "high";
 // Only constructed for the Anthropic provider; Ollama needs no key.
 const anthropic = ENV.AI_PROVIDER === "anthropic" ? new Anthropic({ apiKey: ENV.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60_000 }) : null;
 
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+
+/** The model a call actually runs on, for logs and API responses (Claude ids map onto the active provider). */
+export function activeModel(model?: string) {
+  const fast = model === ENV.AI_FAST_MODEL;
+  if (ENV.AI_PROVIDER === "gemini") return fast ? ENV.GEMINI_FAST_MODEL : ENV.GEMINI_MODEL;
+  if (ENV.AI_PROVIDER === "ollama") return `ollama:${fast ? ENV.OLLAMA_FAST_MODEL : ENV.OLLAMA_MODEL}`;
+  return model ?? ENV.AI_MODEL;
+}
+
 // Models that support server-side refusal fallbacks ("default" routing by refusal category).
 const FALLBACK_MODELS = /^claude-(sonnet-5-5|opus-5-5|opus-5|fable-5)/;
 
@@ -51,7 +61,7 @@ const LOCAL_BREVITY = "\n\nBe brief: keep every list to at most 2 items and ever
 
 /** Loads the chat model into memory at startup so the first learner request isn't a cold start. */
 export async function warmUpLocalModel() {
-  if (anthropic) return;
+  if (ENV.AI_PROVIDER !== "ollama") return;
   try {
     await fetch(`${ENV.OLLAMA_URL}/api/generate`, {
       method: "POST", body: JSON.stringify({ model: ENV.OLLAMA_MODEL, keep_alive: "24h", options: { num_ctx: 3072 } }),
@@ -103,8 +113,59 @@ async function ollamaCall(opts: CallOptions<z.ZodType | undefined>, messages: An
   throw new AiError("Local AI error. Try again?", 502);
 }
 
+/** One Google Gemini round trip through its OpenAI-compatible endpoint (free tier works); always logged. */
+async function geminiCall(opts: CallOptions<z.ZodType | undefined>, messages: Anthropic.MessageParam[], json: boolean) {
+  const model = activeModel(opts.model);
+  const started = Date.now();
+  const fail = async (error: string) =>
+    logRequest({ userId: opts.userId, feature: opts.feature, model, input: 0, output: 0, latency: Date.now() - started, status: "error", error });
+  let r: Response;
+  try {
+    r = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ENV.GEMINI_API_KEY}` },
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 60_000),
+      body: JSON.stringify({
+        model,
+        // Gemini 2.5 "thinks" inside this budget, so leave room beyond the answer itself
+        max_tokens: Math.max(opts.maxTokens ?? 4000, 4000),
+        temperature: 0.6,
+        ...(json ? { response_format: { type: "json_object" } } : {}),
+        messages: [{ role: "system", content: opts.system }, ...messages.map((m) => ({ role: m.role, content: textOf(m.content) }))],
+      }),
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    await fail(msg);
+    throw new AiError(/timeout|aborted/i.test(msg) ? "AI took too long. Try again?" : "Could not reach Gemini. Check your connection.", 504);
+  }
+  if (!r.ok) {
+    const body = (await r.text()).slice(0, 300);
+    await fail(`gemini ${r.status}: ${body}`);
+    if (r.status === 429) throw new AiError("Free AI limit reached for now. Try again in a minute.", 503);
+    if (r.status === 400 && /API key/i.test(body) || r.status === 401 || r.status === 403) throw new AiError("AI is not configured (check GEMINI_API_KEY).", 503);
+    if (r.status === 404) throw new AiError(`Gemini model "${model}" not found (check GEMINI_MODEL).`, 503);
+    throw new AiError("AI service error. Try again?", 502);
+  }
+  const res = (await r.json()) as {
+    choices?: { message?: { content?: string | null }; finish_reason?: string }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+  const choice = res.choices?.[0];
+  const text = (choice?.message?.content ?? "").trim();
+  const refused = !text && /safety|content_filter/i.test(choice?.finish_reason ?? "");
+  await logRequest({
+    userId: opts.userId, feature: opts.feature, model, input: res.usage?.prompt_tokens ?? 0,
+    output: res.usage?.completion_tokens ?? 0, latency: Date.now() - started, status: refused ? "refused" : "success",
+  });
+  if (refused) throw new AiError("Hindi ko masagot yan. Try a different message?", 422);
+  if (!text) throw new AiError("AI reply was empty. Try again?", 502);
+  return text;
+}
+
 /** One AI round trip on the configured provider; always logged to ai_requests. */
 async function rawCall(opts: CallOptions<z.ZodType | undefined>, messages: Anthropic.MessageParam[], json = false) {
+  if (ENV.AI_PROVIDER === "gemini") return geminiCall(opts, messages, json);
   if (!anthropic) return ollamaCall(opts, messages, json);
   const model = opts.model ?? ENV.AI_MODEL;
   const started = Date.now();
@@ -152,7 +213,7 @@ function extractJson(text: string): unknown {
 }
 
 /**
- * callClaude: the single entry point for every AI feature (Claude, or local Ollama when AI_PROVIDER=ollama).
+ * callClaude: the single entry point for every AI feature (Claude, Google Gemini, or local Ollama; see AI_PROVIDER).
  * - logs every call (success, refusal, error) to ai_requests
  * - SDK retries once on 429/5xx; per-call timeout
  * - json: asks for JSON only, validates with zod, one repair retry on parse/validation failure
@@ -183,6 +244,6 @@ export async function callClaude<T extends z.ZodType | undefined>(opts: CallOpti
   ], true);
   const p2 = tryParse(repaired);
   if (p2.ok) return p2.data;
-  await logRequest({ userId: opts.userId, feature: opts.feature, model: anthropic ? opts.model ?? ENV.AI_MODEL : `ollama:${ollamaModel(opts.model)}`, input: 0, output: 0, latency: 0, status: "invalid_output", error: p2.error });
+  await logRequest({ userId: opts.userId, feature: opts.feature, model: activeModel(opts.model), input: 0, output: 0, latency: 0, status: "invalid_output", error: p2.error });
   throw new AiError("AI returned an unexpected answer. Try again?", 502);
 }
