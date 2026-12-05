@@ -2,10 +2,10 @@
 
 # Slangwise
 
-**Learn how Filipinos actually talk and text.**<br>
-Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-speech.
+**Learn Filipino the way Filipinos actually talk and text.**<br>
+For non-Filipino speakers: partners, friends, expats, travelers and heritage learners.
 
-[**Live demo → slangwise.jianofreo.com**](https://slangwise.jianofreo.com)
+### [Try it live → slangwise.jianofreo.com](https://slangwise.jianofreo.com)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -40,9 +40,11 @@ Lessons, AI chat partners, a Taglish translator, and natural-sounding text-to-sp
 
 ## About the project
 
-Most language apps teach **textbook Tagalog**: grammatically correct, but nobody actually talks that way. Slangwise teaches the Filipino people really use in chats, at work and with family, including Taglish, text-speak and Gen Z slang.
+Slangwise is for **people who don't speak Filipino yet**: someone dating or married into a Filipino family, an expat or remote worker with Filipino colleagues, a traveler, or a heritage learner who grew up hearing it but never spoke it.
 
-The app is built around one idea: **sounding natural ("tunog tao")**, not just being correct. Every part of it, from lessons to AI feedback, scores and teaches how a real Filipino would say something.
+Most courses teach **textbook Tagalog**. It's grammatically correct, but nobody actually talks that way, so learners end up sounding stiff and still can't follow a group chat or a family dinner. Slangwise teaches the Filipino people really use, including **Taglish** (Tagalog mixed with English), text-speak and everyday slang, explained in English.
+
+The app is built around one idea: **sounding natural ("tunog tao", literally "sounds human")**, not just being correct. Every lesson, chat and piece of AI feedback is about how a real Filipino would say it.
 
 ### How it works
 
@@ -137,92 +139,3 @@ The AI is only as good as its examples, so Slangwise includes a full tool for ma
 |---|---|
 | **Render** | Static site (frontend) and web service (API) |
 | **Hostinger DNS** | `slangwise.jianofreo.com` custom subdomain |
-
-## Project structure
-
-```
-slangwise/
-├── package.json        # root build/start scripts
-├── backend/
-│   └── src/
-│       ├── server.ts, app.ts
-│       ├── config/       # env, db
-│       ├── db/migrations # 001_init … 005_learning_language
-│       ├── routes/, middlewares/
-│       ├── controllers/<role>/{get,post,update,delete}Requests.controller.ts + dto/
-│       ├── services/     # ai/, tts, sapinsapinTts
-│       └── scripts/      # initDb, createAdmin, embedDataset, fetchExternalData
-├── frontend/
-│   └── src/              # App, auth/, lib/, components/, users/<role>/pages
-└── tts/                  # optional Python TTS server
-```
-
-## Getting started
-
-**Requirements:**
-- Node.js 24+
-- A [Neon](https://neon.tech) Postgres database
-- One AI provider: a Gemini key, an Anthropic key, or [Ollama](https://ollama.com) running locally
-
-```bash
-git clone https://github.com/JianoFreo/slangwise.git
-cd slangwise
-npm --prefix backend install
-npm --prefix frontend install
-```
-
-Create `backend/.env`:
-
-```env
-DATABASE_URL=postgres://...
-JWT_SECRET=change-me
-
-# AI: set one of these, or leave both empty to use Ollama
-GEMINI_API_KEY=
-ANTHROPIC_API_KEY=
-OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
-EMBED_MODEL=bge-m3
-
-# Optional TTS
-ELEVENLABS_API_KEY=
-ELEVENLABS_VOICE_ID=
-SAPINSAPIN_TTS=0          # 1 = local SapinSapin voice (heavy, keep off on free hosting)
-```
-
-Set up the database and an admin account, then run the app:
-
-```bash
-npm --prefix backend run db:init          # apply migrations (additive, tracked)
-ADMIN_USERNAME=admin ADMIN_PASSWORD=secret npm --prefix backend run admin:create
-
-npm run dev:backend    # http://localhost:5000
-npm run dev:frontend   # http://localhost:5173 (proxies /api to :5000)
-```
-
-### Useful scripts
-
-| Command | What it does |
-|---|---|
-| `npm --prefix backend run db:init` | Apply pending SQL migrations |
-| `npm --prefix backend run admin:create` | Create an admin from `ADMIN_USERNAME` / `ADMIN_PASSWORD` |
-| `npm --prefix backend run db:embed` | Compute embeddings for dataset entries |
-| `npm --prefix backend run data:fetch` | Import curated Filipino phrases (Wiktionary, Tatoeba) for review |
-
-## Deploy (Render)
-
-Two Render services, with the frontend on a custom subdomain:
-
-| Service | Type | Root dir | Build / start | Environment |
-|---|---|---|---|---|
-| `slangwise` | Static site | `frontend` | `npm install && npm run build`, publish `dist` | `VITE_API_BASE_URL=https://slangwise-server.onrender.com` |
-| `slangwise-server` | Web service | `backend` | `npm install && npm run build` / `npm run start` | `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN=https://slangwise.jianofreo.com` |
-
-- **Static site rewrite:** `/*` → `/index.html` (Rewrite), so deep links like `/learn` load.
-- **Custom domain:** `slangwise.jianofreo.com` is a CNAME to `slangwise.onrender.com`.
-- **Health check:** `/api/health`.
-- **Migrations:** run `npm --prefix backend run db:init` after adding a new migration file.
-
-## License
-
-No license has been chosen yet. All rights reserved by the author.
