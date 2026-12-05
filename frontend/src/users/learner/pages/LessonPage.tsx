@@ -10,6 +10,7 @@ import { Avatar } from "../../../components/CourseCover";
 import Mascot from "../../../components/Mascot";
 import ExerciseView from "../../../components/exercise/ExerciseView";
 import SuggestButton from "../components/Lesson/SuggestButton";
+import { play } from "../../../lib/sfx";
 import { useLearner } from "../Learner";
 
 interface LessonData {
@@ -69,6 +70,7 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
     try {
       const { data: r } = await api.post<AttemptResult & { attempt_id: string }>(`/api/learner/exercises/${current.exercise_id}/attempt`, { answer });
       setResults((p) => ({ ...p, [current.exercise_id]: r }));
+      play(r.is_correct ? "correct" : "wrong");
       if (!r.is_correct) setHearts((h) => Math.max(0, h - 1));
     } catch (e) { setActionError(errMsg(e)); } finally { setSubmitting(false); }
   }
@@ -81,6 +83,8 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
         attempt_ids: Object.values(results).map((x) => x.attempt_id),
       });
       setFinal(r);
+      play(r.passed ? "complete" : "fail");
+      if (r.new_badges.length) setTimeout(() => play("badge"), 900);
       refreshProfile();
     } catch (e) { setActionError(errMsg(e)); } finally { setSubmitting(false); }
   }

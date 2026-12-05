@@ -1,4 +1,5 @@
 import SpeakButton from "../SpeakButton";
+import { play } from "../../lib/sfx";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { api, errMsg } from "../../lib/axios";
@@ -69,9 +70,11 @@ export default function ChatWindow({ sessionId, onBack, onRestart }: { sessionId
     setSending(true); setError(null); setText("");
     const optimistic: ChatMessage = { id: -Date.now(), sender: "user", text: t, tunog_tao_score: null, feedback: null, created_at: new Date().toISOString() };
     setSession({ ...session, messages: [...session.messages, optimistic] });
+    play("send");
     try {
       const { data } = await api.post<{ user_message: ChatMessage; persona_message: ChatMessage }>(`/api/learner/chat/${sessionId}/message`, { text: t });
       setSession((s) => s && { ...s, messages: [...s.messages.filter((m) => m.id !== optimistic.id), data.user_message, data.persona_message] });
+      play("receive");
     } catch (e) {
       setError(errMsg(e)); setText(t);
       setSession((s) => s && { ...s, messages: s.messages.filter((m) => m.id !== optimistic.id) });
@@ -82,6 +85,8 @@ export default function ChatWindow({ sessionId, onBack, onRestart }: { sessionId
     try {
       const { data } = await api.post<FinishResult>(`/api/learner/chat/${sessionId}/finish`);
       setResult(data);
+      play(session?.boss ? (data.passed ? "complete" : "fail") : "complete");
+      if (data.lesson_result?.new_badges?.length) setTimeout(() => play("badge"), 900);
       setSession((s) => s && { ...s, status: data.status as ChatSession["status"], final_score: data.final_score, summary: data.summary });
     } catch (e) { setError(errMsg(e)); } finally { setFinishing(false); }
   }

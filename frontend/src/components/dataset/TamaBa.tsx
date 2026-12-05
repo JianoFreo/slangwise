@@ -3,6 +3,7 @@ import { api, errMsg } from "../../lib/axios";
 import type { Badge, VotePair, VoteTally } from "../../interface";
 import { Button, Card, Empty, ErrorNote, Loading, cx } from "../ui";
 import Mascot from "../Mascot";
+import { play } from "../../lib/sfx";
 
 type Pair = Pick<VotePair, "pair_id" | "language_code" | "prompt_en" | "option_a" | "option_b"> & { language_name: string };
 type Choice = "a" | "b" | "both_ok" | "neither";
@@ -30,6 +31,7 @@ export default function TamaBa({ weightNote }: { weightNote?: string }) {
     try {
       const { data } = await api.post<{ tally: VoteTally; badges: Badge[] }>(`/api/learner/votes/${pair.pair_id}`, { choice });
       setVoted({ choice, tally: data.tally, badges: data.badges }); setMyVotes((n) => n + 1);
+      play(data.badges.length ? "badge" : "vote");
     } catch (e) { setError(errMsg(e)); } finally { setBusy(false); }
   }
 

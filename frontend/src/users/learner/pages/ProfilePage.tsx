@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { setSfxEnabled, sfxEnabled } from "../../../lib/sfx";
 import { Link } from "react-router";
 import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
 import { updateStoredUser } from "../../../lib/session";
 import type { Language, LearningGoal } from "../../../interface";
-import { Award, BookCheck, ChevronRight, Flame, GraduationCap, Lock, MessageCircle, Sparkles } from "lucide-react";
+import { Award, BookCheck, ChevronRight, Flame, GraduationCap, Lock, MessageCircle, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { Card, CountUp, Empty, Field, Loading, ProgressBar, Select, cx, toast } from "../../../components/ui";
 import { Avatar } from "../../../components/CourseCover";
 import { useLearner } from "../Learner";
@@ -52,7 +53,29 @@ function LearningPreferences({ value, goal, onSaved }: { value: string | null; g
           {GOALS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
         </Select>
       </Field>
+      <SoundToggle />
     </Card>
+  );
+}
+
+/** Sound effects on/off, saved in this browser. */
+function SoundToggle() {
+  const [on, setOn] = useState(sfxEnabled);
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-stone-100 pt-4 sm:col-span-2">
+      <div className="flex items-center gap-3">
+        {on ? <Volume2 className="size-5 text-brand-600" aria-hidden /> : <VolumeX className="size-5 text-stone-400" aria-hidden />}
+        <div>
+          <p id="sfx-label" className="text-sm font-semibold">Sound effects</p>
+          <p className="text-xs text-stone-500">Dings for right answers, chat pings and a fanfare when you finish a lesson.</p>
+        </div>
+      </div>
+      <button type="button" role="switch" aria-checked={on} aria-labelledby="sfx-label"
+        onClick={() => { setSfxEnabled(!on); setOn(!on); }}
+        className={cx("relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:ring-4 focus-visible:ring-brand-500/30 focus-visible:outline-none", on ? "bg-brand-600" : "bg-stone-300")}>
+        <span className={cx("absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform", on && "translate-x-5")} />
+      </button>
+    </div>
   );
 }
 
