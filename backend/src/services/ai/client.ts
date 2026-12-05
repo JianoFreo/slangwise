@@ -47,15 +47,30 @@ const textOf = (c: Anthropic.MessageParam["content"]) =>
 /** Claude model ids map onto the local models: the fast tier gets OLLAMA_FAST_MODEL. */
 const ollamaModel = (model?: string) => (model === ENV.AI_FAST_MODEL ? ENV.OLLAMA_FAST_MODEL : ENV.OLLAMA_MODEL);
 
+const LOCAL_BREVITY = "\n\nBe brief: keep every list to at most 2 items and every note under 15 words.";
+
+/** Loads the chat model into memory at startup so the first learner request isn't a cold start. */
+export async function warmUpLocalModel() {
+  if (anthropic) return;
+  try {
+    await fetch(`${ENV.OLLAMA_URL}/api/generate`, {
+      method: "POST", body: JSON.stringify({ model: ENV.OLLAMA_MODEL, keep_alive: "24h", options: { num_ctx: 3072 } }),
+      signal: AbortSignal.timeout(120_000),
+    });
+    console.log(`Local AI model ${ENV.OLLAMA_MODEL} loaded`);
+  } catch { console.warn("Could not preload the local AI model (is Ollama running?)"); }
+}
+
 /** One local Ollama /api/chat round trip (retries once on connection errors / 5xx); always logged. */
 async function ollamaCall(opts: CallOptions<z.ZodType | undefined>, messages: Anthropic.MessageParam[], json: boolean) {
   const model = ollamaModel(opts.model);
   const started = Date.now();
   const body = JSON.stringify({
-    model, stream: false, keep_alive: "30m",
+    model, stream: false, keep_alive: "24h",
     ...(json ? { format: "json" } : {}),
-    options: { num_predict: Math.min(opts.maxTokens ?? 700, 700), temperature: 0.5, num_ctx: 4096 },
-    messages: [{ role: "system", content: opts.system }, ...messages.map((m) => ({ role: m.role, content: textOf(m.content) }))],
+    // small context keeps the whole model on a 6 GB GPU; short answers keep it fast
+    options: { num_predict: Math.min(opts.maxTokens ?? 400, 400), temperature: 0.5, num_ctx: 3072 },
+    messages: [{ role: "system", content: opts.system + LOCAL_BREVITY }, ...messages.map((m) => ({ role: m.role, content: textOf(m.content) }))],
   });
   let lastErr = "";
   for (let attempt = 0; attempt < 2; attempt++) {
