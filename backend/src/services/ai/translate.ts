@@ -3,6 +3,7 @@ import { ENV } from "../../config/env.js";
 import { activeModel, callClaude } from "./client.js";
 import { retrieveEntries, styleAnchors, mergeEntries, formatEntries } from "./retrieval.js";
 import { baseSystemPrompt, languageInfo, TALKING_TO, wrapUser } from "./prompts.js";
+import { liveUsage } from "../live/index.js";
 
 export const TranslateOut = z.object({
   translation: z.string().min(1),
@@ -15,11 +16,13 @@ export async function translate(userId: string, i: {
   text: string; source_lang: string; target_language: string; register: string; spelling_style: string; talking_to?: string | null; include_dated?: boolean;
 }) {
   const lang = await languageInfo(i.target_language);
-  const entries = mergeEntries(
-    await retrieveEntries({ query: i.text, languageCode: i.target_language, register: i.register, spellingStyle: i.spelling_style, includeDated: i.include_dated, limit: 22 }),
-    await styleAnchors(i.target_language, i.spelling_style),
-  );
-  const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: i.register, spellingStyle: i.spelling_style, examples: formatEntries(entries) });
+  const [found, anchors, live] = await Promise.all([
+    retrieveEntries({ query: i.text, languageCode: i.target_language, register: i.register, spellingStyle: i.spelling_style, includeDated: i.include_dated, limit: 22 }),
+    styleAnchors(i.target_language, i.spelling_style),
+    liveUsage(i.text, i.target_language, i.source_lang === i.target_language),
+  ]);
+  const entries = mergeEntries(found, anchors);
+  const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: i.register, spellingStyle: i.spelling_style, examples: formatEntries(entries) }) + live.prompt;
   const who = i.talking_to ? TALKING_TO[i.talking_to] ?? i.talking_to : "talking to a friend";
   const tagalog = i.target_language.startsWith("tl");
   const rules = `Rules: the translation MUST be in ${lang.name}, never the source sentence copied back or lightly respelled. Keep the exact meaning (same tense, who, where, when).${tagalog
@@ -42,7 +45,7 @@ Return JSON: {"translation": string, "alternatives": [up to 3 other natural ways
     out = await ask(`
 Your previous answer "${out.translation}" was not in ${lang.name}. Translate it properly this time.`);
   }
-  return { ...out, model: activeModel(), examples_used: entries.map((e) => e.entry_id) };
+  return { ...out, model: activeModel(), examples_used: entries.map((e) => e.entry_id), sources: live.sources };
 }
 
 const TAGALOG_WORDS = /\b(hindi|di|ako|ko|ka|mo|ikaw|siya|sya|tayo|kami|kayo|sila|na|pa|lang|naman|ba|yung|ang|ng|sa|dun|doon|dito|bukas|mamaya|ngayon|kasi|talaga|po|ano|pano|paano|wala|meron|may|gusto|tara|sige|oo)\b/i;

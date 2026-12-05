@@ -2,6 +2,7 @@ import { z } from "zod";
 import { callClaude, AiError } from "./client.js";
 import { retrieveEntries, formatEntries } from "./retrieval.js";
 import { baseSystemPrompt, languageInfo, learnerContext, wrapUser } from "./prompts.js";
+import { liveUsage } from "../live/index.js";
 
 export const GradeOut = z.object({
   is_correct: z.boolean(),
@@ -16,9 +17,12 @@ export async function aiGradeFreeText(a: {
 }): Promise<AiGrade | null> {
   try {
     const lang = await languageInfo(a.language_code);
-    const entries = await retrieveEntries({ query: `${a.reference ?? ""} ${a.answer}`, languageCode: a.language_code, limit: 14 });
+    const [entries, live] = await Promise.all([
+      retrieveEntries({ query: `${a.reference ?? ""} ${a.answer}`, languageCode: a.language_code, limit: 14 }),
+      liveUsage(a.answer, a.language_code, true),
+    ]);
     const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: "casual", spellingStyle: "casual_chat", examples: formatEntries(entries) })
-      + await learnerContext(a.user_id);
+      + await learnerContext(a.user_id) + live.prompt;
     return await callClaude({
       feature: "grade", userId: a.user_id, system, json: GradeOut, maxTokens: 1200,
       messages: [{

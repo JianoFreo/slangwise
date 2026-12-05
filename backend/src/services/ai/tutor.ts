@@ -2,6 +2,7 @@ import { z } from "zod";
 import { callClaude } from "./client.js";
 import { retrieveEntries, styleAnchors, mergeEntries, formatEntries } from "./retrieval.js";
 import { baseSystemPrompt, languageInfo, learnerContext, wrapUser } from "./prompts.js";
+import { liveUsage } from "../live/index.js";
 
 export interface PersonaRow {
   persona_id: string; name: string; language_code: string; register: string; spelling_style: string;
@@ -18,12 +19,14 @@ export const TutorOut = z.object({
 });
 export type TutorOut = z.infer<typeof TutorOut>;
 
-async function personaSystem(p: PersonaRow, query: string, userId: string) {
+async function personaSystem(p: PersonaRow, query: string, userId: string, liveText = query) {
   const lang = await languageInfo(p.language_code);
-  const entries = mergeEntries(
-    await retrieveEntries({ query, languageCode: p.language_code, register: p.register, spellingStyle: p.spelling_style, limit: 18 }),
-    await styleAnchors(p.language_code, p.spelling_style, 6),
-  );
+  const [found, anchors, live] = await Promise.all([
+    retrieveEntries({ query, languageCode: p.language_code, register: p.register, spellingStyle: p.spelling_style, limit: 18 }),
+    styleAnchors(p.language_code, p.spelling_style, 6),
+    liveUsage(liveText, p.language_code, true),
+  ]);
+  const entries = mergeEntries(found, anchors);
   return `${baseSystemPrompt({ region: lang.region, languageName: lang.name, register: p.register, spellingStyle: p.spelling_style, examples: formatEntries(entries) })}
 
 ## Your character
@@ -41,7 +44,7 @@ Separately from the reply, rate ONLY the learner's latest message for how natura
 Scoring guide:
 - Short, casual texts are normal in real chats. "g", "cge", "sige", "omsim", "hello?", "nasan na kayo?" are what natives actually type: score them 80-100 when they fit the moment. Never mark a message down just for being short, lowercase or abbreviated.
 - 60-79: understandable and fine, but a native would phrase it a bit differently (say how).
-- Below 60: only for stiff textbook phrasing, the wrong register for this person (e.g. formal po with your barkada), wrong meaning, or mostly English when the chat is in ${lang.name}.${await learnerContext(userId)}`;
+- Below 60: only for stiff textbook phrasing, the wrong register for this person (e.g. formal po with your barkada), wrong meaning, or mostly English when the chat is in ${lang.name}.${await learnerContext(userId)}${live.prompt}`;
 }
 
 const transcript = (p: PersonaRow, turns: Turn[]) =>
@@ -49,7 +52,7 @@ const transcript = (p: PersonaRow, turns: Turn[]) =>
 
 /** Persona reply + per-message coaching in one call. */
 export async function personaTurn(userId: string, p: PersonaRow, history: Turn[], userText: string): Promise<TutorOut> {
-  const system = await personaSystem(p, `${userText} ${history.slice(-3).map((t) => t.text).join(" ")}`, userId);
+  const system = await personaSystem(p, `${userText} ${history.slice(-3).map((t) => t.text).join(" ")}`, userId, userText); // live lookup: the learner's own words
   return callClaude({
     feature: "tutor", userId, system, json: TutorOut, maxTokens: 1500,
     messages: [{

@@ -27,7 +27,7 @@ export async function translateHandler(req: Request<{}, Translate.response | Tra
   const b = parseOr400(TranslateSchema, req.body, res);
   if (!b || !(await liveLanguage(b.target_language, res))) return;
   const out = await aiErrors(res, () => translate(req.user!.user_id, b));
-  if (out) res.json({ translation: out.translation, alternatives: out.alternatives, notes: out.notes, examples_used: out.examples_used });
+  if (out) res.json({ translation: out.translation, alternatives: out.alternatives, notes: out.notes, examples_used: out.examples_used, sources: out.sources });
 }
 
 export async function detectHandler(req: Request<{}, Detect.response | Detect.error, Detect.body>, res: Response<Detect.response | Detect.error>) {

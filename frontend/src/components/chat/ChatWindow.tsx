@@ -56,7 +56,11 @@ export default function ChatWindow({ sessionId, onBack, onRestart }: { sessionId
   const boss = session.boss;
   const minTurns = boss?.min_turns ?? 1;
   const open = session.status === "open" && !result;
-  const scores = session.messages.flatMap((m) => (m.tunog_tao_score !== null ? [m.tunog_tao_score] : []));
+  // the same score each bubble shows (feedback first); skip anything that isn't a real number, or one gap turns the average into NaN
+  const scores = session.messages.flatMap((m) => {
+    const s = m.feedback?.tunog_tao_score ?? m.tunog_tao_score;
+    return typeof s === "number" && Number.isFinite(s) ? [s] : [];
+  });
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
 
   async function send() {

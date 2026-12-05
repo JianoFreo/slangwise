@@ -2,6 +2,7 @@ import { z } from "zod";
 import { callClaude } from "./client.js";
 import { retrieveEntries, formatEntries } from "./retrieval.js";
 import { baseSystemPrompt, languageInfo, wrapUser } from "./prompts.js";
+import { liveUsage } from "../live/index.js";
 
 export const DetectOut = z.object({
   score: z.number().int().min(0).max(100),
@@ -12,8 +13,11 @@ export const DetectOut = z.object({
 /** "Tunog AI ba?": score = how human/natural it sounds (100 = totally tunog tao, 0 = robot textbook). */
 export async function detect(userId: string, i: { text: string; language_code: string }) {
   const lang = await languageInfo(i.language_code);
-  const entries = await retrieveEntries({ query: i.text, languageCode: i.language_code, limit: 18 });
-  const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: "casual", spellingStyle: "casual_chat", examples: formatEntries(entries) });
+  const [entries, live] = await Promise.all([
+    retrieveEntries({ query: i.text, languageCode: i.language_code, limit: 18 }),
+    liveUsage(i.text, i.language_code, true),
+  ]);
+  const system = baseSystemPrompt({ region: lang.region, languageName: lang.name, register: "casual", spellingStyle: "casual_chat", examples: formatEntries(entries) }) + live.prompt;
   return callClaude({
     feature: "detect", userId, system, json: DetectOut, maxTokens: 2000,
     messages: [{

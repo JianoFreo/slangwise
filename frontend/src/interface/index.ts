@@ -275,7 +275,7 @@ export const ENTRY_STATUSES: EntryStatus[] = ["draft", "pending_review", "approv
 export const ENTRY_SOURCES: EntrySource[] = ["admin", "contributor", "import", "ai_draft", "learner_suggestion"];
 
 // ===== AI tool outputs =====
-export interface TranslateResult { translation: string; alternatives: string[]; notes: string[] }
+export interface TranslateResult { translation: string; alternatives: string[]; notes: string[]; sources?: { label: string; url: string }[] }
 export interface DetectResult {
   score: number;
   verdict: string;

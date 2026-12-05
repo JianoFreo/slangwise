@@ -16,7 +16,7 @@ export const LaughSchema = z.object({ context: z.string().trim().min(1).max(500)
 
 export namespace Translate {
   export type body = z.infer<typeof TranslateSchema>;
-  export interface response { translation: string; alternatives: string[]; notes: string[]; examples_used: string[] }
+  export interface response { translation: string; alternatives: string[]; notes: string[]; examples_used: string[]; sources: { label: string; url: string }[] }
   export interface error { message: string }
 }
 export namespace Detect {

@@ -97,9 +97,21 @@ function TranslateTab({ languages }: { languages: Language[] }) {
               <Card className="animate-fade-up"><p className="mb-2 text-sm font-medium text-stone-500">Other ways to say it</p>
                 <ul className="divide-y divide-stone-100">{t.data.alternatives.map((a) => <li key={a} className="flex items-center justify-between gap-2 py-1.5 font-medium">{a}<CopyButton text={a} /></li>)}</ul></Card>
             )}
-            {t.data.notes.length > 0 && (
+            {(t.data.notes.length > 0 || (t.data.sources?.length ?? 0) > 0) && (
               <Card className="animate-fade-up"><p className="mb-2 text-sm font-medium text-stone-500">Why this phrasing</p>
-                <ul className="ml-5 list-disc space-y-1 text-sm text-stone-700">{t.data.notes.map((n) => <li key={n}>{n}</li>)}</ul></Card>
+                {t.data.notes.length > 0 && <ul className="ml-5 list-disc space-y-1 text-sm text-stone-700">{t.data.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+                {(t.data.sources?.length ?? 0) > 0 && (
+                  <div className="mt-3 border-t border-stone-100 pt-3">
+                    <p className="mb-1.5 text-xs font-medium text-stone-500">Real usage looked up for this translation</p>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {t.data.sources!.map((s) => (
+                        <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="inline-block rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600 transition hover:bg-stone-200 hover:text-ink">{s.label}</a></li>
+                      ))}
+                    </ul>
+                    <p className="mt-1.5 text-[11px] text-stone-400">From Wiktionary (CC BY-SA 4.0) and Tatoeba (CC BY 2.0 FR).</p>
+                  </div>
+                )}
+              </Card>
             )}
             <SuggestButton languageCode={target} context={`Translator Studio (${register}, ${spelling}, to ${talkingTo}): "${text}"`} original={t.data.translation} />
           </>
