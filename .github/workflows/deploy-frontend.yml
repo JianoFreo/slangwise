@@ -2,7 +2,8 @@
 # One-time setup in the repo on GitHub:
 #   Settings > Pages > Source: "GitHub Actions"
 #   Settings > Secrets and variables > Actions > Variables: VITE_API_BASE_URL = https://<your-backend>.onrender.com
-#   On the backend, set CORS_ORIGIN=https://jianofreo.github.io
+#   Settings > Pages > Custom domain: slangwise.jianofreo.com (DNS: CNAME slangwise -> jianofreo.github.io)
+#   On the backend, set CORS_ORIGIN=https://slangwise.jianofreo.com
 name: Deploy frontend to GitHub Pages
 
 on:
@@ -40,7 +41,9 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          # Served at the root of the custom domain (slangwise.jianofreo.com).
+          # Without a custom domain this would be /${{ github.event.repository.name }}/
+          VITE_BASE_PATH: /
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
 
       # Pages has no SPA rewrites: serve index.html for unknown paths so deep links and refreshes work.
