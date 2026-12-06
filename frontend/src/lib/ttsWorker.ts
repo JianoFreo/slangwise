@@ -5,7 +5,7 @@ import { env, pipeline, type TextToAudioPipeline } from "@huggingface/transforme
 
 env.allowRemoteModels = false; // only our own bundled voices
 env.allowLocalModels = true;
-env.localModelPath = "/voices/"; // a path, not a full URL: Transformers.js skips local files given as http(s) URLs
+env.localModelPath = `${import.meta.env.BASE_URL}voices/`; // respects VITE_BASE_PATH (e.g. GitHub Pages); a path, not a full URL: Transformers.js skips local files given as http(s) URLs
 
 export type Voice = "tgl" | "ceb";
 const loaded = new Map<Voice, Promise<TextToAudioPipeline>>();
