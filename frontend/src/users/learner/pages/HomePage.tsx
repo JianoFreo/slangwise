@@ -3,7 +3,7 @@ import { ArrowRight, Briefcase, Flame, Heart, MessagesSquare, PartyPopper, Plane
 import { api, errMsg } from "../../../lib/axios";
 import { useApi } from "../../../lib/useApi";
 import { updateStoredUser } from "../../../lib/session";
-import type { Course, Language, LearningGoal } from "../../../interface";
+import type { Course, Language, LearningGoal, StreakSummary } from "../../../interface";
 import { Button, Card, CountUp, ErrorNote, Loading, ProgressBar, cx } from "../../../components/ui";
 import Mascot from "../../../components/Mascot";
 import CourseCover from "../../../components/CourseCover";
@@ -128,6 +128,42 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
+const WEEKDAY = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
+const LONG_DAY = new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "UTC" });
+// dates arrive as YYYY-MM-DD (Manila calendar days); read them at UTC noon so no local offset shifts the day
+const dayOf = (d: string) => new Date(`${d}T12:00:00Z`);
+
+function StreakCard({ streak }: { streak: StreakSummary }) {
+  const { current, longest, today_done, at_risk, week } = streak;
+  const status = today_done ? "Done for today. See you tomorrow."
+    : at_risk ? "Pass a lesson today to keep it going."
+    : longest > 0 ? "Pass a lesson to start a new streak."
+    : "Pass a lesson to start your streak.";
+  return (
+    <Card className="flex flex-col justify-between">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-stone-500">Streak</p>
+        <Flame aria-hidden className={cx("size-5", today_done ? "text-orange-500" : current > 0 ? "text-orange-300" : "text-stone-300")} />
+      </div>
+      <p className="mt-3 font-display text-4xl font-bold"><CountUp value={current} /><span className="ml-1 text-base font-medium text-stone-400">{current === 1 ? "day" : "days"}</span></p>
+      <ol className="mt-3 grid grid-cols-7 gap-1" aria-label="Last 7 days">
+        {week.map((d, i) => {
+          const isToday = i === week.length - 1;
+          return (
+            <li key={d.date} className="flex flex-col items-center gap-1">
+              <span className={cx("h-1.5 w-full rounded-full", d.active ? "bg-orange-400" : isToday && at_risk ? "bg-orange-100 ring-1 ring-orange-300" : "bg-stone-200")} />
+              <span aria-hidden className={cx("text-[10px] leading-none", isToday ? "font-semibold text-stone-700" : "text-stone-400")}>{WEEKDAY.format(dayOf(d.date))}</span>
+              <span className="sr-only">{isToday ? "Today" : LONG_DAY.format(dayOf(d.date))}: {d.active ? "practiced" : "no lesson"}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className={cx("mt-2 text-xs", at_risk ? "font-medium text-orange-700" : "text-stone-500")}>{status}</p>
+      {longest > current && <p className="mt-0.5 text-xs text-stone-400">Best: {longest} {longest === 1 ? "day" : "days"}</p>}
+    </Card>
+  );
+}
+
 export default function HomePage() {
   const { go, profile, refreshProfile } = useLearner();
   const catalog = useApi<{ courses: Course[] }>("/api/learner/courses");
@@ -140,7 +176,7 @@ export default function HomePage() {
   const [lead, ...rest] = active;
   const catOf = (id: string) => catalog.data?.courses.find((c) => c.course_id === id)?.category;
   const { level } = profile;
-  const streak = profile.user.streak_days;
+  const { streak } = profile;
   return (
     <div className="space-y-8">
       <div className="animate-fade-up">
@@ -179,16 +215,7 @@ export default function HomePage() {
 
         {/* Stats */}
         <div className="grid animate-fade-up grid-cols-2 gap-4 [animation-delay:80ms] lg:grid-cols-1">
-          <Card className="flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-stone-500">Streak</p>
-              <Flame aria-hidden className={cx("size-5", streak > 0 ? "text-orange-500" : "text-stone-300")} />
-            </div>
-            <p className="mt-3 font-display text-4xl font-bold"><CountUp value={streak} /><span className="ml-1 text-base font-medium text-stone-400">{streak === 1 ? "day" : "days"}</span></p>
-            <div className="mt-3 flex gap-1" aria-hidden>
-              {Array.from({ length: 7 }, (_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < Math.min(7, streak) ? "bg-orange-400" : "bg-stone-200")} />)}
-            </div>
-          </Card>
+          <StreakCard streak={streak} />
           <Card className="flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-stone-500">{level.name}</p>

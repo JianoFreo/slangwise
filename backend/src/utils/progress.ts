@@ -2,20 +2,70 @@ import { sql } from "../config/db.js";
 
 const MANILA_TODAY = `(now() AT TIME ZONE 'Asia/Manila')::date`;
 
-/** Bumps the "Tuloy-tuloy" streak once per Asia/Manila day and adds XP. */
-export async function addXpAndStreak(user_id: string, xp: number) {
-  const [u] = await sql.query(
-    `UPDATE users SET
-       xp = xp + $2,
-       streak_days = CASE
-         WHEN last_active_date = ${MANILA_TODAY} THEN streak_days
-         WHEN last_active_date = ${MANILA_TODAY} - 1 THEN streak_days + 1
-         ELSE 1 END,
-       last_active_date = ${MANILA_TODAY}
-     WHERE user_id = $1 RETURNING xp, streak_days`,
-    [user_id, xp],
+/**
+ * The streak as the learner should see it. streak_days is only written when a lesson is passed, so a
+ * stored value goes stale once a day is missed: it is alive only if the last active day is today or
+ * yesterday (Asia/Manila), otherwise it is 0. Use this in every SELECT that returns streak_days.
+ */
+export const EFFECTIVE_STREAK_SQL = `(CASE WHEN last_active_date >= ${MANILA_TODAY} - 1 THEN streak_days ELSE 0 END)`;
+
+/**
+ * Adds XP and, when `countsForStreak`, bumps the "Tuloy-tuloy" streak once per Asia/Manila day.
+ * A failed attempt neither extends nor resets the streak; it returns the effective (possibly lapsed) value.
+ */
+export async function addXpAndStreak(user_id: string, xp: number, countsForStreak = true) {
+  const nextStreak = `CASE
+             WHEN last_active_date = ${MANILA_TODAY} THEN streak_days
+             WHEN last_active_date = ${MANILA_TODAY} - 1 THEN streak_days + 1
+             ELSE 1 END`;
+  const [u] = countsForStreak
+    ? await sql.query(
+        `WITH prev AS (SELECT last_active_date AS d FROM users WHERE user_id = $1 FOR UPDATE)
+         UPDATE users SET
+           xp = xp + $2,
+           streak_days = ${nextStreak},
+           longest_streak = GREATEST(longest_streak, ${nextStreak}),
+           last_active_date = ${MANILA_TODAY}
+         FROM prev WHERE user_id = $1
+         RETURNING xp, streak_days, (prev.d IS DISTINCT FROM ${MANILA_TODAY}) AS streak_extended`,
+        [user_id, xp],
+      )
+    : await sql.query(
+        `UPDATE users SET xp = xp + $2 WHERE user_id = $1 RETURNING xp, ${EFFECTIVE_STREAK_SQL} AS streak_days, false AS streak_extended`,
+        [user_id, xp],
+      );
+  // streak_extended: this call added today to the streak (the first passed lesson of the Manila day)
+  return u as { xp: number; streak_days: number; streak_extended: boolean };
+}
+
+export interface StreakSummary {
+  current: number;
+  longest: number;
+  /** A lesson was passed today (Asia/Manila), so today already counts. */
+  today_done: boolean;
+  /** The streak is alive but today isn't done yet: it ends at midnight Manila time. */
+  at_risk: boolean;
+  /** The last 7 Manila days, oldest first; active = the day is part of the current streak. */
+  week: { date: string; active: boolean }[];
+}
+
+/**
+ * The learner's streak for display. The days of the current streak are exactly the `current` days
+ * ending at last_active_date, so the week strip needs no extra activity table.
+ */
+export async function streakSummary(user_id: string): Promise<StreakSummary> {
+  const [r] = await sql.query(
+    `SELECT ${EFFECTIVE_STREAK_SQL} AS current, GREATEST(longest_streak, streak_days) AS longest,
+       COALESCE(last_active_date = ${MANILA_TODAY}, false) AS today_done,
+       (SELECT json_agg(json_build_object(
+          'date', d::date::text,
+          'active', ${EFFECTIVE_STREAK_SQL} > 0 AND d::date BETWEEN last_active_date - (streak_days - 1) AND last_active_date)
+          ORDER BY d)
+        FROM generate_series(${MANILA_TODAY} - 6, ${MANILA_TODAY}, interval '1 day') d) AS week
+     FROM users WHERE user_id = $1`,
+    [user_id],
   );
-  return u as { xp: number; streak_days: number };
+  return { ...r, at_risk: r.current > 0 && !r.today_done } as StreakSummary;
 }
 
 export async function awardBadges(user_id: string, codes: string[]) {
@@ -70,13 +120,13 @@ export async function completeLesson(user_id: string, lesson_id: string, score: 
               completed_at = COALESCE(lesson_progress.completed_at, EXCLUDED.completed_at)`;
 
   const xp_earned = passed ? (firstCompletion ? lesson.xp_reward : Math.max(1, Math.round(lesson.xp_reward * 0.2))) : 0;
-  const { xp, streak_days } = await addXpAndStreak(user_id, xp_earned);
+  const { xp, streak_days, streak_extended } = await addXpAndStreak(user_id, xp_earned, passed);
 
   const badgeCodes: string[] = [];
   if (passed) badgeCodes.push("first_lesson");
   if (passed && lesson.is_boss) badgeCodes.push("boss_slayer");
-  if (streak_days >= 3) badgeCodes.push("streak_3");
-  if (streak_days >= 7) badgeCodes.push("streak_7");
+  if (passed && streak_days >= 3) badgeCodes.push("streak_3");
+  if (passed && streak_days >= 7) badgeCodes.push("streak_7");
 
   let certificate = null;
   let course_completed = false;
@@ -101,5 +151,5 @@ export async function completeLesson(user_id: string, lesson_id: string, score: 
     }
   }
   const new_badges = await awardBadges(user_id, badgeCodes);
-  return { score, passed, xp_earned, total_xp: xp, streak_days, new_badges, course_completed, certificate };
+  return { score, passed, xp_earned, total_xp: xp, streak_days, streak_extended, new_badges, course_completed, certificate };
 }

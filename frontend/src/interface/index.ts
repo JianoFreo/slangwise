@@ -65,6 +65,13 @@ export interface SafeUser {
   contributor_languages: string[];
   onboarded: boolean;
 }
+export interface StreakSummary {
+  current: number;
+  longest: number;
+  today_done: boolean;
+  at_risk: boolean;
+  week: { date: string; active: boolean }[];
+}
 export interface AuthResponse { token: string; user: SafeUser; role: Role }
 
 export interface Language {
@@ -248,6 +255,7 @@ export interface LessonCompleteResult {
   xp_earned: number;
   total_xp: number;
   streak_days: number;
+  streak_extended: boolean;
   new_badges: Badge[];
   course_completed: boolean;
   certificate: Certificate | null;

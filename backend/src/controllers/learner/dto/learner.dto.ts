@@ -30,7 +30,7 @@ export namespace CompleteLesson {
   export type params = { lessonId: string };
   export type body = z.infer<typeof CompleteLessonSchema>;
   export interface response {
-    score: number; passed: boolean; xp_earned: number; total_xp: number; streak_days: number;
+    score: number; passed: boolean; xp_earned: number; total_xp: number; streak_days: number; streak_extended: boolean;
     new_badges: Record<string, unknown>[]; course_completed: boolean; certificate: Record<string, unknown> | null;
   }
   export interface error { message: string }

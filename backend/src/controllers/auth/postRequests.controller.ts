@@ -5,6 +5,7 @@ import { sql } from "../../config/db.js";
 import { ENV } from "../../config/env.js";
 import { parseOr400 } from "../../utils/validate.js";
 import { logActivity } from "../../utils/activityLogger.js";
+import { EFFECTIVE_STREAK_SQL } from "../../utils/progress.js";
 import {
   SignupSchema,
   LoginSchema,
@@ -14,7 +15,7 @@ import {
 } from "./dto/auth.dto.js";
 
 export const SAFE_USER_COLUMNS = `user_id, username, email, display_name, role, account_status, home_language,
-  learning_language, learning_goal, xp, streak_days, last_active_date::text, contributor_languages, onboarded`;
+  learning_language, learning_goal, xp, ${EFFECTIVE_STREAK_SQL} AS streak_days, last_active_date::text, contributor_languages, onboarded`;
 
 const sign = (user_id: string) =>
   jwt.sign({ user_id }, ENV.JWT_SECRET, {

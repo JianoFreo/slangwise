@@ -82,13 +82,13 @@ function SoundToggle() {
 export default function ProfilePage() {
   const { profile, refreshProfile } = useLearner();
   if (!profile) return <Loading />;
-  const { user, level, badges, certificates, stats } = profile;
+  const { user, level, streak, badges, certificates, stats } = profile;
   const name = user.display_name ?? user.username;
   const li = LEVELS.indexOf(level.name);
   const earned = badges.filter((b) => b.earned).length;
   const STATS = [
     { icon: <Sparkles />, tint: "text-amber-500", value: user.xp, label: "Total XP" },
-    { icon: <Flame />, tint: "text-orange-500", value: user.streak_days, label: "Day streak" },
+    { icon: <Flame />, tint: "text-orange-500", value: streak.current, label: streak.longest > streak.current ? `Day streak · best ${streak.longest}` : "Day streak" },
     { icon: <BookCheck />, tint: "text-emerald-600", value: stats.lessons_completed, label: "Lessons done" },
     { icon: <MessageCircle />, tint: "text-brand-600", value: stats.avg_tunog_tao || 0, label: "Avg. human score" },
   ];
