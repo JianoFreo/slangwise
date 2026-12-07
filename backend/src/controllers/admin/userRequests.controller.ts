@@ -3,9 +3,10 @@ import { sql } from "../../config/db.js";
 import { parseOr400 } from "../../utils/validate.js";
 import { updateRow } from "../../utils/patch.js";
 import { logActivity } from "../../utils/activityLogger.js";
+import { EFFECTIVE_STREAK_SQL } from "../../utils/progress.js";
 import { UserListQuery, UserUpdateSchema, ActivityQuery } from "./dto/dataset.dto.js";
 
-const SAFE = `user_id, username, email, display_name, role, account_status, contributor_languages, xp, streak_days, last_active_date, created_at`;
+const SAFE = `user_id, username, email, display_name, role, account_status, contributor_languages, xp, ${EFFECTIVE_STREAK_SQL} AS streak_days, last_active_date, created_at`;
 
 export async function listUsers(req: Request, res: Response) {
   const q = parseOr400(UserListQuery, req.query, res);

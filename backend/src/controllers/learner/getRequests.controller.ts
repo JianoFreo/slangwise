@@ -107,10 +107,8 @@ export async function getProfile(req: Request, res: Response) {
       (SELECT count(*)::int FROM exercise_attempts WHERE user_id = ${uid}) AS attempts,
       (SELECT COALESCE(round(avg(tunog_tao_score))::int, 0) FROM exercise_attempts WHERE user_id = ${uid} AND tunog_tao_score IS NOT NULL) AS avg_tunog_tao,
       (SELECT count(*)::int FROM dataset_entries WHERE created_by = ${uid} AND source = 'learner_suggestion') AS suggestions`;
-  // streak is shown as broken if the last active day is before yesterday (Asia/Manila)
-  const [alive] = await sql`SELECT (${user.last_active_date}::date >= (now() AT TIME ZONE 'Asia/Manila')::date - 1) AS ok`;
   res.json({
-    user: { ...user, streak_days: alive?.ok ? user.streak_days : 0 },
+    user, // streak_days is already the effective (lapsed = 0) value, see EFFECTIVE_STREAK_SQL
     level: levelForXp(user.xp),
     badges: badges.map((b) => ({ ...b, earned: !!b.awarded_at })),
     certificates,
