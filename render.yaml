@@ -23,6 +23,11 @@ services:
         generateValue: true
       - key: AI_DAILY_LIMIT
         value: "60"
+      # Optional: Sign in with Google (OAuth web client id). The VITE_ one is read when the bundled frontend is built.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
       # Optional hosted Filipino voice (Hugging Face Space). Without it, audio uses the browser's voice.
       # - key: TTS_URL
       #   sync: false

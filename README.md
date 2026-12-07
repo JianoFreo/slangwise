@@ -16,7 +16,8 @@ For non-Filipino speakers: partners, friends, expats, travelers and heritage lea
 ![PostgreSQL](https://img.shields.io/badge/Neon_Postgres-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI-Gemini_%7C_Claude_%7C_Ollama-8E75B2?logo=googlegemini&logoColor=white)
-![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=black)
+![Render](https://img.shields.io/badge/API-Render-46E3B7?logo=render&logoColor=black)
+![GitHub Pages](https://img.shields.io/badge/Frontend-GitHub_Pages-222222?logo=githubpages&logoColor=white)
 ![Last commit](https://img.shields.io/github/last-commit/JianoFreo/slangwise)
 ![Repo size](https://img.shields.io/github/repo-size/JianoFreo/slangwise)
 
@@ -48,8 +49,9 @@ The app is built around one idea: **sounding natural ("tunog tao", literally "so
 
 ### How it works
 
-1. **Onboarding.** New learners pick which language they're learning (e.g. Tagalog or Bisaya), their goal (family, partner, travel, work, heritage or just for fun) and how they like to learn. Slangwise then recommends courses that fit.
-2. **Courses and lessons.** Short, situation-based lessons ("Ordering food", "Meeting the family", "Small talk at work") with exercise types built for real Filipino:
+1. **Sign up in seconds.** Create an account with email and password, or tap **Sign up with Google**: no new password, and your name comes from your Google account. Signing in with Google on an existing account (same email) links the two.
+2. **Onboarding.** New learners pick which language they're learning (e.g. Tagalog or Bisaya), their goal (family, partner, travel, work, heritage or just for fun) and how they like to learn. Slangwise then recommends courses that fit.
+3. **Courses and lessons.** Short, situation-based lessons ("Ordering food", "Meeting the family", "Small talk at work") with exercise types built for real Filipino:
    - **Textbook vs totoo:** spot which version people actually say.
    - **Fix the textbook:** rewrite a stiff sentence the natural way.
    - **Fill the particle:** add *po*, *naman*, *nga*, *kasi* and other particles.
@@ -59,15 +61,21 @@ The app is built around one idea: **sounding natural ("tunog tao", literally "so
    - **Pick the laugh:** choose the reaction that fits (*HAHAHA*, *char*, *lt*…).
    - **Listen and choose**, and **translate casually**.
 
-   Learners earn XP and keep daily streaks.
-3. **Practice chats with AI personas.** Learners chat with AI characters such as **Tita Baby**, **Kuya Driver** and **Barkada Gen Z**, each with their own scenario and personality. Every reply gets:
+   Learners earn XP, level up (Turista → Balikbayan → Kapitbahay → Barkada → Pinoy na Pinoy) and collect badges.
+
+   **Daily streak ("Tuloy-tuloy").** Passing at least one lesson a day (Asia/Manila time) keeps the streak going:
+   - The Home card shows the current streak, the last 7 days, and whether today is done or the streak is **at risk** (it resets at midnight Manila time).
+   - The **longest streak** is kept as a personal best on Home and Profile.
+   - The lesson result screen says when a lesson **extended the streak**; 3- and 7-day streaks earn badges.
+   - Only a passed lesson counts. A missed day shows the streak as 0 everywhere, and the next passed lesson starts it again at 1.
+4. **Practice chats with AI personas.** Learners chat with AI characters such as **Tita Baby**, **Kuya Driver** and **Barkada Gen Z**, each with their own scenario and personality. Every reply gets:
    - a **tunog tao score** (0–100) for how natural it sounds,
    - what sounded natural and what sounded too formal,
    - a **better version** of what they wrote.
-4. **Final chat and certificate.** Each course ends with a "boss" conversation. The learner must reply a minimum number of times and reach the pass mark, scored from the AI's overall judgment plus their per-message scores. Passing awards a shareable certificate.
-5. **Translator Studio.** Type any sentence and get it in four styles: **Textbook, Casual, Texting and Gen Z**. It can also check whether your own message sounds machine-written. Answers are grounded in the phrase dataset through hybrid search (trigram similarity plus vector embeddings), so they follow real usage instead of guessing.
-6. **"Tama ba?" voting.** Learners see two ways to say the same thing and vote on which sounds more natural. Votes are weighted: contributors and admins count more than learners. The results feed back into the dataset.
-7. **Text-to-speech.** Phrases, lessons and chat replies can be played aloud. The voice comes from ElevenLabs when configured, then [SapinSapin](https://www.sapinsapin.ai/), a Filipino AI voice model for natural Tagalog and Taglish speech ([model on Hugging Face](https://huggingface.co/sapinsapin/speecht5_tts-fsc-ONNX)), and finally the browser's own voice as a fallback.
+5. **Final chat and certificate.** Each course ends with a "boss" conversation. The learner must reply a minimum number of times and reach the pass mark, scored from the AI's overall judgment plus their per-message scores. Passing awards a shareable certificate.
+6. **Translator Studio.** Type any sentence and get it in four styles: **Textbook, Casual, Texting and Gen Z**. It can also check whether your own message sounds machine-written. Answers are grounded in the phrase dataset through hybrid search (trigram similarity plus vector embeddings), so they follow real usage instead of guessing.
+7. **"Tama ba?" voting.** Learners see two ways to say the same thing and vote on which sounds more natural. Votes are weighted: contributors and admins count more than learners. The results feed back into the dataset.
+8. **Text-to-speech.** Phrases, lessons and chat replies can be played aloud. The voice comes from ElevenLabs when configured, then [SapinSapin](https://www.sapinsapin.ai/), a Filipino AI voice model for natural Tagalog and Taglish speech ([model on Hugging Face](https://huggingface.co/sapinsapin/speecht5_tts-fsc-ONNX)), and finally the browser's own voice as a fallback.
 
 ### Data Studio (contributors and admins)
 
@@ -98,6 +106,7 @@ The AI is only as good as its examples, so Slangwise includes a full tool for ma
 | **Tailwind CSS 4** | Styling, design tokens and animations |
 | **React Router** | Routing and role-protected pages |
 | **Axios** | API client, with the JWT added to every request |
+| **Google Identity Services** | The official "Sign in with Google" button |
 | **lucide-react** | Icons |
 | **Transformers.js** (`@huggingface/transformers`) | Optional in-browser text-to-speech |
 
@@ -107,6 +116,7 @@ The AI is only as good as its examples, so Slangwise includes a full tool for ma
 | **Node.js 24** + **Express 5** (TypeScript, ESM) | REST API |
 | **Zod 4** | Request validation and DTOs |
 | **jsonwebtoken** + **bcryptjs** | Login, JWT access tokens and password hashing |
+| **google-auth-library** | Verifies Google ID tokens for Sign in with Google |
 | **cors**, **multer** | Cross-origin rules and CSV uploads |
 | **tsx**, **nodemon** | Running TypeScript in development |
 
@@ -137,5 +147,61 @@ The AI is only as good as its examples, so Slangwise includes a full tool for ma
 ### Hosting
 | Tool | Used for |
 |---|---|
-| **Render** | Static site (frontend) and web service (API) |
+| **GitHub Pages** | Frontend, built and deployed by GitHub Actions on every push to `main` (`.github/workflows/deploy-frontend.yml`) |
+| **Render** | Web service (API) |
 | **Hostinger DNS** | `slangwise.jianofreo.com` custom subdomain |
+
+## Run it locally
+
+You need **Node.js 24** and a **Neon Postgres** database (the free tier works).
+
+```bash
+# backend (http://localhost:5000)
+cd backend
+cp .env.example .env        # fill in DATABASE_URL, JWT_SECRET and one AI key (GEMINI_API_KEY is free)
+npm install
+npm run dev                 # applies any new migrations on start
+npm run admin:create        # optional: an admin account (ADMIN_* in .env)
+npm run seed:demo           # optional: a demo learner with XP, a streak, badges and a certificate
+
+# frontend (http://localhost:5173, /api is proxied to the backend)
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+### Environment variables
+
+| Where | Variable | Required | Notes |
+|---|---|---|---|
+| backend | `DATABASE_URL` | yes | Neon connection string |
+| backend | `JWT_SECRET` | yes | Long random string |
+| backend | `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` | one of them | Without either, a local Ollama model is used |
+| backend | `CORS_ORIGIN` | in production | e.g. `https://slangwise.jianofreo.com` |
+| backend | `GOOGLE_CLIENT_ID` | no | Turns on Sign in with Google |
+| frontend | `VITE_API_BASE_URL` | in production | The API's URL; leave empty locally (the dev server proxies `/api`) |
+| frontend | `VITE_GOOGLE_CLIENT_ID` | no | Same value as the backend's; empty hides the Google button |
+
+See `backend/.env.example` for the optional AI, voice and rate-limit settings. `.env` files are git-ignored: never commit them.
+
+### Sign in with Google (optional)
+
+It's free and needs no billing account or card. Without a client ID the app works as before, with email and password only.
+
+1. Create a project at [console.cloud.google.com/projectcreate](https://console.cloud.google.com/projectcreate).
+2. Under [Google Auth Platform → Branding](https://console.cloud.google.com/auth/branding), set the app name, support email, home page (`https://slangwise.jianofreo.com`), privacy policy (`https://slangwise.jianofreo.com/privacy.html`) and the authorized domain (`jianofreo.com`). Skip the logo: uploading one requires a review by Google.
+3. Under [Audience](https://console.cloud.google.com/auth/audience), choose **External**, then **Publish app**. While it's still in Testing, only the test users you add there can sign in.
+4. Under [Clients](https://console.cloud.google.com/auth/clients/create), create a **Web application** client. Add `http://localhost:5173` and `https://slangwise.jianofreo.com` as **Authorized JavaScript origins**; no redirect URIs are needed.
+5. Put the client ID in `backend/.env` (`GOOGLE_CLIENT_ID`) and `frontend/.env` (`VITE_GOOGLE_CLIENT_ID`). In production, set `GOOGLE_CLIENT_ID` on Render and `VITE_GOOGLE_CLIENT_ID` as a GitHub Actions variable, then redeploy.
+
+The client ID is public by design (it ends up in the browser), so it's safe in a build. The **client secret** is not used: don't put it anywhere.
+
+### Deploying
+
+- **Frontend:** push to `main`. GitHub Actions builds with the repository variables `VITE_API_BASE_URL` and `VITE_GOOGLE_CLIENT_ID` and publishes to GitHub Pages.
+- **Backend:** Render deploys from `render.yaml` (Blueprint). The root `npm run build` builds the frontend and backend and applies migrations (`db:init`); `npm start` runs the API, which also serves its own copy of the frontend. Set `GOOGLE_CLIENT_ID` (and `VITE_GOOGLE_CLIENT_ID` for that copy) in the service's Environment.
+
+## Privacy
+
+What Slangwise collects and why is described in the [Privacy Policy](https://slangwise.jianofreo.com/privacy.html) (`frontend/public/privacy.html`). Keep it up to date when the app starts collecting something new.
