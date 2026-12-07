@@ -104,7 +104,7 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
         <div className="stagger grid grid-cols-3 gap-3">
           <Card className="p-4"><Target className="mx-auto size-5 text-brand-600" aria-hidden /><p className="mt-2 font-display text-3xl font-bold"><CountUp value={final.score} />%</p><p className="text-xs text-stone-500">Score</p></Card>
           <Card className="p-4"><Sparkles className="mx-auto size-5 text-amber-500" aria-hidden /><p className="mt-2 font-display text-3xl font-bold">+<CountUp value={final.xp_earned} /></p><p className="text-xs text-stone-500">XP</p></Card>
-          <Card className="p-4"><Flame className="mx-auto size-5 text-orange-500" aria-hidden /><p className="mt-2 font-display text-3xl font-bold"><CountUp value={final.streak_days} /></p><p className="text-xs text-stone-500">Day streak</p></Card>
+          <Card className="p-4"><Flame className="mx-auto size-5 text-orange-500" aria-hidden /><p className="mt-2 font-display text-3xl font-bold"><CountUp value={final.streak_days} /></p><p className={cx("text-xs", final.streak_extended ? "font-medium text-orange-700" : "text-stone-500")}>{final.streak_extended ? "Streak extended" : "Day streak"}</p></Card>
         </div>
         {final.new_badges.length > 0 && (
           <Card className="animate-pop">

@@ -255,6 +255,7 @@ export interface LessonCompleteResult {
   xp_earned: number;
   total_xp: number;
   streak_days: number;
+  streak_extended: boolean;
   new_badges: Badge[];
   course_completed: boolean;
   certificate: Certificate | null;

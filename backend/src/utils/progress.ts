@@ -20,19 +20,22 @@ export async function addXpAndStreak(user_id: string, xp: number, countsForStrea
              ELSE 1 END`;
   const [u] = countsForStreak
     ? await sql.query(
-        `UPDATE users SET
+        `WITH prev AS (SELECT last_active_date AS d FROM users WHERE user_id = $1 FOR UPDATE)
+         UPDATE users SET
            xp = xp + $2,
            streak_days = ${nextStreak},
            longest_streak = GREATEST(longest_streak, ${nextStreak}),
            last_active_date = ${MANILA_TODAY}
-         WHERE user_id = $1 RETURNING xp, streak_days`,
+         FROM prev WHERE user_id = $1
+         RETURNING xp, streak_days, (prev.d IS DISTINCT FROM ${MANILA_TODAY}) AS streak_extended`,
         [user_id, xp],
       )
     : await sql.query(
-        `UPDATE users SET xp = xp + $2 WHERE user_id = $1 RETURNING xp, ${EFFECTIVE_STREAK_SQL} AS streak_days`,
+        `UPDATE users SET xp = xp + $2 WHERE user_id = $1 RETURNING xp, ${EFFECTIVE_STREAK_SQL} AS streak_days, false AS streak_extended`,
         [user_id, xp],
       );
-  return u as { xp: number; streak_days: number };
+  // streak_extended: this call added today to the streak (the first passed lesson of the Manila day)
+  return u as { xp: number; streak_days: number; streak_extended: boolean };
 }
 
 export interface StreakSummary {
@@ -117,7 +120,7 @@ export async function completeLesson(user_id: string, lesson_id: string, score: 
               completed_at = COALESCE(lesson_progress.completed_at, EXCLUDED.completed_at)`;
 
   const xp_earned = passed ? (firstCompletion ? lesson.xp_reward : Math.max(1, Math.round(lesson.xp_reward * 0.2))) : 0;
-  const { xp, streak_days } = await addXpAndStreak(user_id, xp_earned, passed);
+  const { xp, streak_days, streak_extended } = await addXpAndStreak(user_id, xp_earned, passed);
 
   const badgeCodes: string[] = [];
   if (passed) badgeCodes.push("first_lesson");
@@ -148,5 +151,5 @@ export async function completeLesson(user_id: string, lesson_id: string, score: 
     }
   }
   const new_badges = await awardBadges(user_id, badgeCodes);
-  return { score, passed, xp_earned, total_xp: xp, streak_days, new_badges, course_completed, certificate };
+  return { score, passed, xp_earned, total_xp: xp, streak_days, streak_extended, new_badges, course_completed, certificate };
 }
