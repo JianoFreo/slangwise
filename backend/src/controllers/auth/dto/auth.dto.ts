@@ -7,6 +7,11 @@ export const SignupSchema = z.object({
   display_name: z.string().trim().min(1).max(60).optional(),
   learning_language: z.string().trim().min(1, "Pick the language you want to learn").max(40),
 });
+export const GoogleAuthSchema = z.object({
+  credential: z.string().min(20).max(4096),
+  // sent from sign-up (step 1); a Google login without one leaves it for onboarding to ask
+  learning_language: z.string().trim().min(1).max(40).optional(),
+});
 export const LoginSchema = z.object({
   username: z.string().trim().min(1),
   password: z.string().min(1),
@@ -32,6 +37,11 @@ export interface SafeUser {
 export namespace Signup {
   export type body = z.infer<typeof SignupSchema>;
   export interface response { token: string; user: SafeUser; role: SafeUser["role"] }
+  export interface error { message: string; issues?: { path: string; message: string }[] }
+}
+export namespace GoogleAuth {
+  export type body = z.infer<typeof GoogleAuthSchema>;
+  export interface response { token: string; user: SafeUser; role: SafeUser["role"]; created: boolean }
   export interface error { message: string; issues?: { path: string; message: string }[] }
 }
 export namespace Login {

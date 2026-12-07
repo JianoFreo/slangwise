@@ -2,6 +2,7 @@
 # One-time setup in the repo on GitHub:
 #   Settings > Pages > Source: "GitHub Actions"
 #   Settings > Secrets and variables > Actions > Variables: VITE_API_BASE_URL = https://<your-backend>.onrender.com
+#   Optional, for "Sign in with Google": Variables: VITE_GOOGLE_CLIENT_ID = <OAuth web client id> (same as backend GOOGLE_CLIENT_ID)
 #   Settings > Pages > Custom domain: slangwise.jianofreo.com (DNS: CNAME slangwise -> jianofreo.github.io)
 #   On the backend, set CORS_ORIGIN=https://slangwise.jianofreo.com
 name: Deploy frontend to GitHub Pages
@@ -45,6 +46,7 @@ jobs:
           # Without a custom domain this would be /${{ github.event.repository.name }}/
           VITE_BASE_PATH: /
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
 
       # Pages has no SPA rewrites: serve index.html for unknown paths so deep links and refreshes work.
       - run: cp dist/index.html dist/404.html

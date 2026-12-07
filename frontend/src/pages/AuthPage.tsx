@@ -7,6 +7,7 @@ import { useApi } from "../lib/useApi";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
 import { Button, cx, ErrorNote, Field, Input, Loading } from "../components/ui";
 import Mascot, { Logo } from "../components/Mascot";
+import GoogleButton, { GOOGLE_CLIENT_ID } from "../components/GoogleButton";
 
 export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const nav = useNavigate();
@@ -33,6 +34,22 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
         ? { username: form.username, password: form.password }
         : { username: form.username, email: form.email, password: form.password, display_name: form.display_name || undefined, learning_language: lang };
       const { data } = await api.post<AuthResponse>(`/api/auth/${mode}`, body);
+      saveSession(data.token, data.user, data.role);
+      nav(homeFor(data.role), { replace: true });
+    } catch (err) {
+      setError(errMsg(err));
+      setShakeKey((k) => k + 1);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function google(credential: string) {
+    setError(null);
+    setLoading(true);
+    try {
+      // on sign-up the language picked in step 1 goes along; a new account from the login page picks it in onboarding
+      const { data } = await api.post<AuthResponse>("/api/auth/google", { credential, learning_language: mode === "signup" ? lang ?? undefined : undefined });
       saveSession(data.token, data.user, data.role);
       nav(homeFor(data.role), { replace: true });
     } catch (err) {
@@ -86,9 +103,17 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
           {mode === "signup" && <p className="animate-fade-up text-sm font-medium text-stone-500">Step 2 of 2</p>}
           <h1 className="animate-fade-up font-display text-3xl font-bold">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
           <p className="mt-2 animate-fade-up text-stone-500">{mode === "login" ? "Log in to keep your streak going." : "Free forever. Your first lesson takes 5 minutes."}</p>
-          <form key={shakeKey} onSubmit={submit} className={cx("mt-8 space-y-4", shakeKey > 0 && "animate-shake")} noValidate={false}>
+          {GOOGLE_CLIENT_ID && (
+            <div className="mt-8 animate-fade-up">
+              <GoogleButton text={mode === "login" ? "signin_with" : "signup_with"} onCredential={google} onError={setError} />
+              <div className="mt-6 flex items-center gap-3 text-xs font-medium text-stone-400" role="separator">
+                <span className="h-px flex-1 bg-stone-200" />{mode === "login" ? "or log in with your username" : "or sign up with email"}<span className="h-px flex-1 bg-stone-200" />
+              </div>
+            </div>
+          )}
+          <form key={shakeKey} onSubmit={submit} className={cx(GOOGLE_CLIENT_ID ? "mt-6 space-y-4" : "mt-8 space-y-4", shakeKey > 0 && "animate-shake")} noValidate={false}>
             <Field label={mode === "login" ? "Username or email" : "Username"}>
-              <Input autoComplete="username" autoFocus required value={form.username} onChange={set("username")} />
+              <Input autoComplete="username" autoFocus={!GOOGLE_CLIENT_ID} required value={form.username} onChange={set("username")} />
             </Field>
             {mode === "signup" && (
               <>
