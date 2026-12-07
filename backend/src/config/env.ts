@@ -51,6 +51,8 @@ export const ENV = {
   AI_MODEL: process.env.AI_MODEL ?? "claude-sonnet-5-5",
   AI_FAST_MODEL: process.env.AI_FAST_MODEL ?? "claude-haiku-5-5",
   AI_DAILY_LIMIT: Number(process.env.AI_DAILY_LIMIT ?? 60),
+  // OAuth web client id from Google Cloud Console; empty = "Sign in with Google" is off
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",
   // comma separated; empty = same-origin only (monolith)
   CORS_ORIGIN: (process.env.CORS_ORIGIN ?? "").split(",").map((s) => s.trim()).filter(Boolean),
 };
