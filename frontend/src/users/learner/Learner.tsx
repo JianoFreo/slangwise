@@ -3,7 +3,7 @@ import { BookOpen, Flame, Home, MessagesSquare, SlidersHorizontal, Sparkles, Use
 import RoleShell, { type NavItem } from "../../components/RoleShell";
 import { usePage } from "../../lib/usePage";
 import { api } from "../../lib/axios";
-import type { Badge, Certificate, Level, SafeUser } from "../../interface";
+import type { Badge, Certificate, Level, SafeUser, StreakSummary } from "../../interface";
 import { currentUser } from "../../lib/session";
 import { CountUp } from "../../components/ui";
 import HomePage from "./pages/HomePage";
@@ -28,6 +28,7 @@ const NAV: NavItem<LearnerPage>[] = [
 export interface ProfileData {
   user: SafeUser;
   level: Level;
+  streak: StreakSummary;
   badges: (Badge & { earned: boolean })[];
   certificates: Certificate[];
   stats: { lessons_completed: number; attempts: number; avg_tunog_tao: number; suggestions: number };

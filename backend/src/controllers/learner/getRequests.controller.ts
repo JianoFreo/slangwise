@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { sql } from "../../config/db.js";
-import { lessonAccess } from "../../utils/progress.js";
+import { lessonAccess, streakSummary } from "../../utils/progress.js";
 import { publicContent } from "../../utils/grading.js";
 import { levelForXp } from "../../utils/xp.js";
 import { SAFE_USER_COLUMNS } from "../auth/postRequests.controller.js";
@@ -109,6 +109,7 @@ export async function getProfile(req: Request, res: Response) {
       (SELECT count(*)::int FROM dataset_entries WHERE created_by = ${uid} AND source = 'learner_suggestion') AS suggestions`;
   res.json({
     user, // streak_days is already the effective (lapsed = 0) value, see EFFECTIVE_STREAK_SQL
+    streak: await streakSummary(uid),
     level: levelForXp(user.xp),
     badges: badges.map((b) => ({ ...b, earned: !!b.awarded_at })),
     certificates,

@@ -14,14 +14,16 @@ export const EFFECTIVE_STREAK_SQL = `(CASE WHEN last_active_date >= ${MANILA_TOD
  * A failed attempt neither extends nor resets the streak; it returns the effective (possibly lapsed) value.
  */
 export async function addXpAndStreak(user_id: string, xp: number, countsForStreak = true) {
+  const nextStreak = `CASE
+             WHEN last_active_date = ${MANILA_TODAY} THEN streak_days
+             WHEN last_active_date = ${MANILA_TODAY} - 1 THEN streak_days + 1
+             ELSE 1 END`;
   const [u] = countsForStreak
     ? await sql.query(
         `UPDATE users SET
            xp = xp + $2,
-           streak_days = CASE
-             WHEN last_active_date = ${MANILA_TODAY} THEN streak_days
-             WHEN last_active_date = ${MANILA_TODAY} - 1 THEN streak_days + 1
-             ELSE 1 END,
+           streak_days = ${nextStreak},
+           longest_streak = GREATEST(longest_streak, ${nextStreak}),
            last_active_date = ${MANILA_TODAY}
          WHERE user_id = $1 RETURNING xp, streak_days`,
         [user_id, xp],
@@ -31,6 +33,36 @@ export async function addXpAndStreak(user_id: string, xp: number, countsForStrea
         [user_id, xp],
       );
   return u as { xp: number; streak_days: number };
+}
+
+export interface StreakSummary {
+  current: number;
+  longest: number;
+  /** A lesson was passed today (Asia/Manila), so today already counts. */
+  today_done: boolean;
+  /** The streak is alive but today isn't done yet: it ends at midnight Manila time. */
+  at_risk: boolean;
+  /** The last 7 Manila days, oldest first; active = the day is part of the current streak. */
+  week: { date: string; active: boolean }[];
+}
+
+/**
+ * The learner's streak for display. The days of the current streak are exactly the `current` days
+ * ending at last_active_date, so the week strip needs no extra activity table.
+ */
+export async function streakSummary(user_id: string): Promise<StreakSummary> {
+  const [r] = await sql.query(
+    `SELECT ${EFFECTIVE_STREAK_SQL} AS current, GREATEST(longest_streak, streak_days) AS longest,
+       COALESCE(last_active_date = ${MANILA_TODAY}, false) AS today_done,
+       (SELECT json_agg(json_build_object(
+          'date', d::date::text,
+          'active', ${EFFECTIVE_STREAK_SQL} > 0 AND d::date BETWEEN last_active_date - (streak_days - 1) AND last_active_date)
+          ORDER BY d)
+        FROM generate_series(${MANILA_TODAY} - 6, ${MANILA_TODAY}, interval '1 day') d) AS week
+     FROM users WHERE user_id = $1`,
+    [user_id],
+  );
+  return { ...r, at_risk: r.current > 0 && !r.today_done } as StreakSummary;
 }
 
 export async function awardBadges(user_id: string, codes: string[]) {

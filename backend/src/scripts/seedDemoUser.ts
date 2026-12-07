@@ -20,12 +20,12 @@ const daysAgo = (d: number, hour = 19) =>
 const hash = await bcrypt.hash(PASSWORD, 10);
 const [u] = await sql`
   INSERT INTO users (username, email, password_hash, display_name, role, learning_language, learning_goal, onboarded,
-                     xp, streak_days, last_active_date, created_at)
+                     xp, streak_days, longest_streak, last_active_date, created_at)
   VALUES (${USERNAME}, ${USERNAME + "@slangwise.demo"}, ${hash}, 'Maria Santos', 'learner', 'tl-taglish', 'family', TRUE,
-          785, 12, (now() AT TIME ZONE 'Asia/Manila')::date, ${daysAgo(15)})
+          785, 12, 15, (now() AT TIME ZONE 'Asia/Manila')::date, ${daysAgo(15)})
   ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash, display_name = EXCLUDED.display_name,
     learning_language = EXCLUDED.learning_language, learning_goal = EXCLUDED.learning_goal, onboarded = TRUE,
-    xp = EXCLUDED.xp, streak_days = EXCLUDED.streak_days, last_active_date = EXCLUDED.last_active_date, account_status = 'active'
+    xp = EXCLUDED.xp, streak_days = EXCLUDED.streak_days, longest_streak = EXCLUDED.longest_streak, last_active_date = EXCLUDED.last_active_date, account_status = 'active'
   RETURNING user_id`;
 const uid: string = u.user_id;
 
