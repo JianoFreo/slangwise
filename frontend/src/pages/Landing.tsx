@@ -3,7 +3,7 @@ import { Link, Navigate } from "react-router";
 import { ArrowRight, BookOpen, Check, MessagesSquare, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 import { Button, cx } from "../components/ui";
 import Mascot, { Logo } from "../components/Mascot";
-import { homeFor } from "../lib/session";
+import { appPath, homeFor } from "../lib/session";
 import type { Role } from "../interface";
 
 const PHRASES = [
@@ -222,7 +222,7 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-stone-200/70 py-8 text-center text-sm text-stone-500">Slangwise</footer>
+      <footer className="border-t border-stone-200/70 py-8 text-center text-sm text-stone-500">Slangwise · <a className="hover:text-ink hover:underline" href={appPath("/privacy.html")}>Privacy Policy</a></footer>
     </div>
   );
 }

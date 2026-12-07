@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, errMsg } from "../lib/axios";
-import { homeFor, saveSession } from "../lib/session";
+import { appPath, homeFor, saveSession } from "../lib/session";
 import type { AuthResponse, Language } from "../interface";
 import { useApi } from "../lib/useApi";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
@@ -142,6 +142,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
             {mode === "login" ? <>No account yet? <Link className="font-semibold text-brand-700 hover:underline" to="/signup">Sign up</Link></>
               : <>Already have an account? <Link className="font-semibold text-brand-700 hover:underline" to="/login">Log in</Link></>}
           </p>
+          {mode === "signup" && <p className="mt-3 text-center text-xs text-stone-400">By signing up you agree to our <a className="underline hover:text-ink" href={appPath("/privacy.html")}>Privacy Policy</a>.</p>}
         </div>
       </div>
       <aside className="relative hidden overflow-hidden bg-ink lg:flex lg:items-center lg:justify-center lg:p-10">
