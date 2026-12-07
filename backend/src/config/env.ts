@@ -31,6 +31,9 @@ export const ENV = {
   // ~3 s on the free tier with good Taglish; full Flash took 40-50 s there because it thinks first.
   GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-flash-lite-latest",
   GEMINI_FAST_MODEL: process.env.GEMINI_FAST_MODEL ?? process.env.GEMINI_MODEL ?? "gemini-flash-lite-latest",
+  // tried in order when the main model is overloaded (503) or out of free quota (429); comma separated, empty = none
+  GEMINI_FALLBACK_MODELS: (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.5-flash,gemini-3.5-flash-lite")
+    .split(",").map((s) => s.trim()).filter(Boolean),
   OLLAMA_URL: (process.env.OLLAMA_URL ?? "http://localhost:11434").replace(/\/$/, ""),
   OLLAMA_MODEL: process.env.OLLAMA_MODEL ?? "qwen2.5-coder:7b",
   OLLAMA_FAST_MODEL: process.env.OLLAMA_FAST_MODEL ?? process.env.OLLAMA_MODEL ?? "qwen2.5-coder:7b",

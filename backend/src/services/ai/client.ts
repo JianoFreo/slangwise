@@ -113,54 +113,84 @@ async function ollamaCall(opts: CallOptions<z.ZodType | undefined>, messages: An
   throw new AiError("Local AI error. Try again?", 502);
 }
 
-/** One Google Gemini round trip through its OpenAI-compatible endpoint (free tier works); always logged. */
+/** Gemini statuses worth another attempt: overloaded / transient server errors, and per-model free-tier quota. */
+const GEMINI_RETRYABLE = new Set([429, 500, 502, 503, 504]);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * One Google Gemini answer through its OpenAI-compatible endpoint (free tier works); every attempt is logged.
+ * Google often answers 503 "high demand" for a few seconds at a time, and free-tier quotas are per model, so on a
+ * retryable error we retry the model once, then move down GEMINI_FALLBACK_MODELS, all inside one time budget.
+ */
 async function geminiCall(opts: CallOptions<z.ZodType | undefined>, messages: Anthropic.MessageParam[], json: boolean) {
-  const model = activeModel(opts.model);
-  const started = Date.now();
-  const fail = async (error: string) =>
-    logRequest({ userId: opts.userId, feature: opts.feature, model, input: 0, output: 0, latency: Date.now() - started, status: "error", error });
-  let r: Response;
-  try {
-    r = await fetch(GEMINI_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ENV.GEMINI_API_KEY}` },
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 60_000),
-      body: JSON.stringify({
-        model,
-        // Gemini 2.5 "thinks" inside this budget, so leave room beyond the answer itself
-        max_tokens: Math.max(opts.maxTokens ?? 4000, 4000),
-        temperature: 0.6,
-        ...(json ? { response_format: { type: "json_object" } } : {}),
-        messages: [{ role: "system", content: opts.system }, ...messages.map((m) => ({ role: m.role, content: textOf(m.content) }))],
-      }),
+  const primary = activeModel(opts.model);
+  const chain = [primary, primary, ...ENV.GEMINI_FALLBACK_MODELS.filter((m) => m !== primary)];
+  const budget = opts.timeoutMs ?? 60_000;
+  const t0 = Date.now();
+  let last: { status: number; body: string; model: string } | null = null;
+
+  for (let i = 0; i < chain.length; i++) {
+    const model = chain[i];
+    const left = budget - (Date.now() - t0);
+    if (left < 3_000) break;
+    if (i === 1) await sleep(800); // brief pause before retrying the same model
+    const started = Date.now();
+    const fail = (error: string) =>
+      logRequest({ userId: opts.userId, feature: opts.feature, model, input: 0, output: 0, latency: Date.now() - started, status: "error", error });
+    let r: Response;
+    try {
+      r = await fetch(GEMINI_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ENV.GEMINI_API_KEY}` },
+        signal: AbortSignal.timeout(left),
+        body: JSON.stringify({
+          model,
+          // Gemini "thinks" inside this budget, so leave room beyond the answer itself
+          max_tokens: Math.max(opts.maxTokens ?? 4000, 4000),
+          temperature: 0.6,
+          ...(json ? { response_format: { type: "json_object" } } : {}),
+          messages: [{ role: "system", content: opts.system }, ...messages.map((m) => ({ role: m.role, content: textOf(m.content) }))],
+        }),
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      await fail(msg);
+      throw new AiError(/timeout|aborted/i.test(msg) ? "AI took too long. Try again?" : "Could not reach Gemini. Check your connection.", 504);
+    }
+    if (!r.ok) {
+      const body = (await r.text()).slice(0, 300);
+      await fail(`gemini ${r.status}: ${body}`);
+      if (r.status === 400 && /API key/i.test(body) || r.status === 401 || r.status === 403) throw new AiError("AI is not configured (check GEMINI_API_KEY).", 503);
+      last = { status: r.status, body, model };
+      // a retired/unknown fallback is skipped; an unknown primary model is a config error worth reporting
+      if (r.status === 404 && i > 1) continue;
+      if (r.status === 404) {
+        if (ENV.GEMINI_FALLBACK_MODELS.length) { i = 1; continue; } // skip the same-model retry, go to fallbacks
+        throw new AiError(`Gemini model "${model}" not found (check GEMINI_MODEL).`, 503);
+      }
+      if (GEMINI_RETRYABLE.has(r.status)) continue;
+      throw new AiError("AI service error. Try again?", 502);
+    }
+    const res = (await r.json()) as {
+      choices?: { message?: { content?: string | null }; finish_reason?: string }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+    };
+    const choice = res.choices?.[0];
+    const text = (choice?.message?.content ?? "").trim();
+    const refused = !text && /safety|content_filter/i.test(choice?.finish_reason ?? "");
+    await logRequest({
+      userId: opts.userId, feature: opts.feature, model, input: res.usage?.prompt_tokens ?? 0,
+      output: res.usage?.completion_tokens ?? 0, latency: Date.now() - started, status: refused ? "refused" : "success",
     });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    await fail(msg);
-    throw new AiError(/timeout|aborted/i.test(msg) ? "AI took too long. Try again?" : "Could not reach Gemini. Check your connection.", 504);
+    if (refused) throw new AiError("Hindi ko masagot yan. Try a different message?", 422);
+    if (!text) throw new AiError("AI reply was empty. Try again?", 502);
+    return text;
   }
-  if (!r.ok) {
-    const body = (await r.text()).slice(0, 300);
-    await fail(`gemini ${r.status}: ${body}`);
-    if (r.status === 429) throw new AiError("Free AI limit reached for now. Try again in a minute.", 503);
-    if (r.status === 400 && /API key/i.test(body) || r.status === 401 || r.status === 403) throw new AiError("AI is not configured (check GEMINI_API_KEY).", 503);
-    if (r.status === 404) throw new AiError(`Gemini model "${model}" not found (check GEMINI_MODEL).`, 503);
-    throw new AiError("AI service error. Try again?", 502);
-  }
-  const res = (await r.json()) as {
-    choices?: { message?: { content?: string | null }; finish_reason?: string }[];
-    usage?: { prompt_tokens?: number; completion_tokens?: number };
-  };
-  const choice = res.choices?.[0];
-  const text = (choice?.message?.content ?? "").trim();
-  const refused = !text && /safety|content_filter/i.test(choice?.finish_reason ?? "");
-  await logRequest({
-    userId: opts.userId, feature: opts.feature, model, input: res.usage?.prompt_tokens ?? 0,
-    output: res.usage?.completion_tokens ?? 0, latency: Date.now() - started, status: refused ? "refused" : "success",
-  });
-  if (refused) throw new AiError("Hindi ko masagot yan. Try a different message?", 422);
-  if (!text) throw new AiError("AI reply was empty. Try again?", 502);
-  return text;
+
+  if (last?.status === 429) throw new AiError("Free AI limit reached for now. Try again in a minute.", 503);
+  if (last && last.status >= 500) throw new AiError("The AI is overloaded right now (Google says high demand). Try again in a minute.", 503);
+  if (last?.status === 404) throw new AiError(`Gemini model "${last.model}" not found (check GEMINI_MODEL).`, 503);
+  throw new AiError("AI took too long. Try again?", 504);
 }
 
 /** One AI round trip on the configured provider; always logged to ai_requests. */
