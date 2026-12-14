@@ -49,7 +49,7 @@ export default function ChatWindow({ sessionId, onBack, onRestart, onFinished }:
   const [sending, setSending] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [result, setResult] = useState<FinishResult | null>(null);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     setSession(null); setResult(null);
