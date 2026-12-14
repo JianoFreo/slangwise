@@ -20,7 +20,8 @@ export default function Mascot({ size = 72, mood = "chill" }: { size?: number; m
   const mouth = mood === "happy" ? "M25 41 q7 7 14 0" : mood === "sad" ? "M26 44 q6 -5 12 0" : mood === "wow" ? "" : "M27 42 q5 3 10 0";
   const eyeR = mood === "wow" ? 4.2 : 3.6;
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size }}>
+    <Svg width={size} height={size} viewBox="0 0 64 64">
       <Defs>
         <LinearGradient id="bub-g" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={color.brand400} />
@@ -34,6 +35,7 @@ export default function Mascot({ size = 72, mood = "chill" }: { size?: number; m
       {mood === "happy" && <><Circle cx="18" cy="36" r="2.6" fill="#fda4af" opacity={0.7} /><Circle cx="46" cy="36" r="2.6" fill="#fda4af" opacity={0.7} /></>}
       {mouth ? <Path d={mouth} stroke="#fff" strokeWidth={2.6} fill="none" strokeLinecap="round" /> : <Ellipse cx="32" cy="42" rx="3" ry="3.4" fill="#fff" />}
     </Svg>
+    </View>
   );
 }
 

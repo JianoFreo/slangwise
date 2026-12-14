@@ -1,8 +1,8 @@
-import axios, { AxiosError } from "axios";
+import { AxiosError, create } from "axios";
 import { API_BASE } from "./config";
 
 /** Same client as the web app (frontend/src/lib/axios.ts): every request carries the JWT. */
-export const api = axios.create({ baseURL: API_BASE, timeout: 60_000 });
+export const api = create({ baseURL: API_BASE, timeout: 60_000 });
 
 // The token lives in memory (loaded from the keychain by SessionProvider), the native stand-in for sessionStorage.
 let token: string | null = null;

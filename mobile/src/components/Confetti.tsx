@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Dimensions, Easing, StyleSheet, View } from "react-native";
 import { color } from "@/theme/tokens";
 
@@ -7,15 +7,15 @@ const COLORS = [color.brand500, color.amber400, color.emerald500, color.rose400,
 /** One-shot confetti burst for passed lessons and final chats. */
 export default function Confetti({ pieces = 40 }: { pieces?: number }) {
   const { width, height } = Dimensions.get("window");
-  const t = useRef(new Animated.Value(0)).current;
-  const bits = useMemo(() => Array.from({ length: pieces }, (_, i) => ({
+  const [t] = useState(() => new Animated.Value(0));
+  const [bits] = useState(() => Array.from({ length: pieces }, (_, i) => ({
     x: Math.random() * width,
     drift: (Math.random() - 0.5) * 120,
     rot: Math.random() * 720,
     delay: Math.random() * 0.25,
     size: 6 + Math.random() * 6,
     c: COLORS[i % COLORS.length],
-  })), [pieces, width]);
+  })));
   useEffect(() => {
     Animated.timing(t, { toValue: 1, duration: 2200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   }, [t]);

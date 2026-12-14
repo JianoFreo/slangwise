@@ -203,7 +203,7 @@ export function ScoreChip({ score }: { score: number }) {
 /* ------------------------------------------------------------------ Feedback */
 
 function Shimmer({ style }: { style: StyleProp<ViewStyle> }) {
-  const v = useRef(new Animated.Value(0.5)).current;
+  const [v] = useState(() => new Animated.Value(0.5));
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(v, { toValue: 1, duration: 700, useNativeDriver: true }),
@@ -253,7 +253,7 @@ export function Empty({ title, children, icon }: { title: string; children?: Rea
 
 export function ProgressBar({ value, tone = "emerald", height = 10, style }: { value: number; tone?: "emerald" | "amber" | "brand"; height?: number; style?: StyleProp<ViewStyle> }) {
   const pct = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
-  const anim = useRef(new Animated.Value(0)).current;
+  const [anim] = useState(() => new Animated.Value(0));
   useEffect(() => { Animated.timing(anim, { toValue: pct, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [pct, anim]);
   const fill = tone === "brand" ? color.brand500 : tone === "amber" ? color.amber400 : color.emerald500;
   return (
@@ -387,7 +387,7 @@ export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState<ToastMsg | null>(null);
-  const y = useRef(new Animated.Value(-120)).current;
+  const [y] = useState(() => new Animated.Value(-120));
   const insets = useSafeAreaInsets();
   const show = useCallback((kind: ToastMsg["kind"], text: string) => {
     const id = Date.now();
@@ -397,7 +397,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       Animated.timing(y, { toValue: -120, duration: 200, useNativeDriver: true }).start(() => setMsg((m) => (m?.id === id ? null : m)));
     }, 2600);
   }, [y]);
-  globalShow = show;
+  useEffect(() => { globalShow = show; }, [show]);
   return (
     <ToastCtx.Provider value={{ show }}>
       {children}
