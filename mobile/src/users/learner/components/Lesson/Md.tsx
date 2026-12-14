@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { T } from "./ui";
+import { T } from "@/components/ui";
 import { color } from "@/theme/tokens";
 
 /** Tiny markdown (same rules as the web Md): **bold**, *italic*, blank-line paragraphs. */

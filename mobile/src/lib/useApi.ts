@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, errMsg } from "./api";
+import { api, errMsg } from "@/lib/axios";
 
 /** GET with loading/error state and a reload(). Pass null to skip. Port of frontend/src/lib/useApi.ts. */
 export function useApi<T>(url: string | null, deps: unknown[] = []) {

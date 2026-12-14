@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { View } from "react-native";
 import { BookOpen, Briefcase, Compass, Heart, Landmark, Smartphone, type LucideProps } from "lucide-react-native";
 import { color, font } from "@/theme/tokens";
-import { T } from "./ui";
+import { T } from "@/components/ui";
 
 const CAT: Record<string, { Icon: ComponentType<LucideProps>; bg: string; fg: string; label: string }> = {
   survival: { Icon: Compass, bg: color.sky100, fg: color.sky700, label: "Survival" },

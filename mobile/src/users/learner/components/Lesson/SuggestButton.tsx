@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { HeartHandshake, MessageSquarePlus } from "lucide-react-native";
-import { api, errMsg } from "@/lib/api";
+import { api, errMsg } from "@/lib/axios";
 import { color, radius } from "@/theme/tokens";
-import { Button, ErrorNote, Field, Input, Sheet, T, Textarea } from "./ui";
+import { Button, ErrorNote, Field, Input, Sheet, T, Textarea } from "@/components/ui";
 
 /** "Hindi ganyan magsalita, eto dapat": the learner side of the data flywheel. Port of SuggestButton.tsx. */
 export default function SuggestButton({ languageCode, context, original }: { languageCode: string; context: string; original: string }) {

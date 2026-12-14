@@ -4,7 +4,7 @@ import { CheckCircle2, Volume2, XCircle } from "lucide-react-native";
 import type { AttemptResult, Exercise, ExerciseContent } from "@/interface";
 import { speak } from "@/lib/tts";
 import { color, radius } from "@/theme/tokens";
-import { Button, ScoreChip, T, Textarea } from "./ui";
+import { Button, ScoreChip, T, Textarea } from "@/components/ui";
 
 const TYPE_LABEL: Record<string, string> = {
   textbook_vs_totoo: "Textbook vs Totoo",

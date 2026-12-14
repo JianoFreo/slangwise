@@ -4,14 +4,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { ArrowLeft, ArrowUp, BookX, Flag, GraduationCap, Lightbulb, RotateCcw, ThumbsUp } from "lucide-react-native";
 import type { ChatMessage, ChatSession, LessonCompleteResult } from "@/interface";
-import { api, errMsg } from "@/lib/api";
+import { api, errMsg } from "@/lib/axios";
 import { play } from "@/lib/feedback";
 import { color, font, radius, shadow } from "@/theme/tokens";
-import Confetti from "./Confetti";
-import { Avatar } from "./CourseCover";
-import Mascot from "./Mascot";
-import SpeakButton from "./SpeakButton";
-import { Button, Card, CountUp, ErrorNote, Loading, Pill, Row, ScoreChip, T } from "./ui";
+import Confetti from "@/components/Confetti";
+import { Avatar } from "@/components/CourseCover";
+import Mascot from "@/components/Mascot";
+import SpeakButton from "@/components/SpeakButton";
+import { Button, Card, CountUp, ErrorNote, Loading, Pill, Row, ScoreChip, T } from "@/components/ui";
 
 interface FinishResult { final_score: number; passed: boolean; summary: string; status: string; lesson_result: LessonCompleteResult | null }
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { color } from "@/theme/tokens";
-import { T } from "./ui";
+import { T } from "@/components/ui";
 
 type Mood = "chill" | "happy" | "sad" | "wow";
 

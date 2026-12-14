@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Award } from "lucide-react-native";
 import type { Badge, VotePair, VoteTally } from "@/interface";
-import { api, errMsg } from "@/lib/api";
+import { api, errMsg } from "@/lib/axios";
 import { play } from "@/lib/feedback";
 import { color, radius } from "@/theme/tokens";
-import Mascot from "./Mascot";
-import { Button, Card, Empty, ErrorNote, Loading, Row, T } from "./ui";
+import Mascot from "@/components/Mascot";
+import { Button, Card, Empty, ErrorNote, Loading, Row, T } from "@/components/ui";
 
 type Pair = Pick<VotePair, "pair_id" | "language_code" | "prompt_en" | "option_a" | "option_b"> & { language_name: string };
 type Choice = "a" | "b" | "both_ok" | "neither";

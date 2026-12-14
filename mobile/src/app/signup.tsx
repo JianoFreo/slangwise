@@ -1,5 +1,5 @@
-import AuthScreen from "@/screens/AuthScreen";
+import AuthPage from "@/pages/AuthPage";
 
 export default function Signup() {
-  return <AuthScreen mode="signup" />;
+  return <AuthPage mode="signup" />;
 }

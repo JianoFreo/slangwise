@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react-native";
 import type { AuthResponse, Language } from "@/interface";
-import { api, errMsg } from "@/lib/api";
+import { api, errMsg } from "@/lib/axios";
 import { WEB_BASE } from "@/lib/config";
 import { homeFor, useSession } from "@/lib/session";
 import { useApi } from "@/lib/useApi";
@@ -14,9 +14,9 @@ import { Button, ErrorNote, Field, Input, Loading, T } from "@/components/ui";
 import { color, radius } from "@/theme/tokens";
 
 /** Log in or sign up (two steps: language, then account). Port of frontend/src/pages/AuthPage.tsx. */
-export default function AuthScreen({ mode }: { mode: "login" | "signup" }) {
+export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const insets = useSafeAreaInsets();
-  const { signIn } = useSession();
+  const { saveSession } = useSession();
   const [form, setForm] = useState({ username: "", email: "", password: "", display_name: "" });
   const [lang, setLang] = useState<string | null>(null);
   const [step, setStep] = useState<"language" | "account">("language");
@@ -37,7 +37,7 @@ export default function AuthScreen({ mode }: { mode: "login" | "signup" }) {
         ? { username: form.username.trim(), password: form.password }
         : { username: form.username.trim(), email: form.email.trim(), password: form.password, display_name: form.display_name || undefined, learning_language: lang };
       const { data } = await api.post<AuthResponse>(`/api/auth/${mode}`, body);
-      await signIn(data.token, data.user, data.role);
+      await saveSession(data.token, data.user, data.role);
       router.replace(homeFor(data.role));
     } catch (err) {
       setError(errMsg(err));
