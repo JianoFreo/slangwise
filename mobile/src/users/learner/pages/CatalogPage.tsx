@@ -64,7 +64,7 @@ export default function CatalogPage() {
               <View key={lang.language_code} style={{ gap: 12 }}>
                 <Row wrap gap={8}>
                   <T variant="h2">{lang.name}</T>
-                  {lang.language_code === mine && <Pill tone="brand">You're learning this</Pill>}
+                  {lang.language_code === mine && <Pill tone="brand">You’re learning this</Pill>}
                   {lang.status === "coming_soon" && <Pill tone="amber">Coming soon</Pill>}
                   {lang.status === "beta" && <Pill tone="amber">Beta</Pill>}
                 </Row>

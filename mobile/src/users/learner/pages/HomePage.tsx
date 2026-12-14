@@ -81,7 +81,7 @@ function Onboarding({ courses, onDone, initialLang }: { courses: Course[]; onDon
         <Mascot size={72} mood="happy" />
         <View style={{ flex: 1, gap: 4 }}>
           <T variant="h1">Welcome to Slangwise</T>
-          <T variant="small">{askLang ? "Three" : "Two"} quick questions and we'll find your first lesson.</T>
+          <T variant="small">{askLang ? "Three" : "Two"} quick questions and we’ll find your first lesson.</T>
         </View>
       </Row>
       {askLang && (
@@ -132,7 +132,7 @@ function Onboarding({ courses, onDone, initialLang }: { courses: Course[]; onDon
         </Step>
       )}
       <ErrorNote message={error} />
-      {lang && goal && mode && <Button variant="ghost" iconRight={(p) => <ArrowRight {...p} />} onPress={() => finish()}>Skip, I'll browse all courses</Button>}
+      {lang && goal && mode && <Button variant="ghost" iconRight={(p) => <ArrowRight {...p} />} onPress={() => finish()}>Skip, I’ll browse all courses</Button>}
     </Screen>
   );
 }

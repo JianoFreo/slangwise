@@ -32,7 +32,7 @@ export default function DetectTab({ languages }: { languages: Language[] }) {
   return (
     <View style={{ gap: 16 }}>
       <Card style={{ gap: 12 }}>
-        <T variant="small">Paste a caption, a message or an AI translation. We'll tell you whether it sounds human or machine-written.</T>
+        <T variant="small">Paste a caption, a message or an AI translation. We’ll tell you whether it sounds human or machine-written.</T>
         <Textarea accessibilityLabel="Text to check" value={text} onChangeText={setText} placeholder="Ako ay nagagalak na makilala ka." maxLength={1500} style={{ minHeight: 130 }} />
         <Field label="Language"><Select label="Language" value={lang} onChange={setLang} options={openLanguages(languages)} /></Field>
         <Button size="lg" loading={d.loading} disabled={!text.trim()} icon={(p) => <ScanSearch {...p} />} onPress={() => { setChecked(text); d.run("/api/learner/ai/detect", { text, language_code: lang }); }}>Check it</Button>

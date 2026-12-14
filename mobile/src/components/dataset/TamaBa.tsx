@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Award } from "lucide-react-native";
 import type { Badge, VotePair, VoteTally } from "@/interface";
@@ -19,14 +19,18 @@ export default function TamaBa({ weightNote }: { weightNote?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [voted, setVoted] = useState<{ choice: Choice; tally: VoteTally; badges: Badge[] } | null>(null);
   const [busy, setBusy] = useState(false);
-  const swap = useMemo(() => Math.random() < 0.5, [pair?.pair_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [swap, setSwap] = useState(false);
 
-  const next = useCallback(async () => {
-    setLoading(true); setError(null); setVoted(null);
-    try { const { data } = await api.get<{ pair: Pair | null; my_votes: number }>("/api/learner/votes/next"); setPair(data.pair); setMyVotes(data.my_votes); }
-    catch (e) { setError(errMsg(e)); } finally { setLoading(false); }
-  }, []);
-  useEffect(() => { next(); }, [next]);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    let live = true;
+    api.get<{ pair: Pair | null; my_votes: number }>("/api/learner/votes/next")
+      .then(({ data }) => { if (live) { setPair(data.pair); setSwap(Math.random() < 0.5); setMyVotes(data.my_votes); } })
+      .catch((e) => { if (live) setError(errMsg(e)); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [round]);
+  const next = () => { setLoading(true); setError(null); setVoted(null); setRound((r) => r + 1); };
 
   async function vote(choice: Choice) {
     if (!pair) return;
@@ -41,7 +45,7 @@ export default function TamaBa({ weightNote }: { weightNote?: string }) {
   if (loading) return <Loading rows={2} />;
   if (error && !pair) return <ErrorNote message={error} onRetry={next} />;
   if (!pair) return (
-    <Empty title="Naubos mo na!" icon={<Mascot size={40} mood="happy" />}>You've voted on every pair. Check back later.</Empty>
+    <Empty title="Naubos mo na!" icon={<Mascot size={40} mood="happy" />}>You’ve voted on every pair. Check back later.</Empty>
   );
 
   const options: { key: "a" | "b"; text: string }[] = swap ? [{ key: "b", text: pair.option_b }, { key: "a", text: pair.option_a }] : [{ key: "a", text: pair.option_a }, { key: "b", text: pair.option_b }];
@@ -50,7 +54,7 @@ export default function TamaBa({ weightNote }: { weightNote?: string }) {
   return (
     <View style={{ gap: 16 }}>
       <View style={{ alignItems: "center", gap: 4 }}>
-        <T variant="xs" weight="semibold" style={{ textTransform: "uppercase" }}>{pair.language_name} · you've voted {myVotes}×</T>
+        <T variant="xs" weight="semibold" style={{ textTransform: "uppercase" }}>{pair.language_name} · you’ve voted {myVotes}×</T>
         <T tone={color.stone600}>How would a real person say:</T>
         <T variant="h2" center>“{pair.prompt_en}”</T>
       </View>

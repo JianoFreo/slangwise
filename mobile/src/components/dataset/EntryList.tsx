@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Check } from "lucide-react-native";
 import type { DatasetEntry, EntryStatus, Language } from "@/interface";
@@ -34,7 +34,8 @@ export default function EntryList({ languages, isAdmin, mine = false, reloadKey 
   const [offset, setOffset] = useState(0);
   const [rows, setRows] = useState<DatasetEntry[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [nonce, setNonce] = useState(0);
+  const [doneKey, setDoneKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<DatasetEntry | null>(null);
@@ -42,16 +43,21 @@ export default function EntryList({ languages, isAdmin, mine = false, reloadKey 
   const [bulkBusy, setBulkBusy] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    const params: Record<string, string> = { limit: String(PAGE), offset: String(offset) };
-    Object.entries(f).forEach(([k, v]) => { if (v) params[k] = v; });
-    try {
-      const { data } = await api.get<{ entries: DatasetEntry[]; total: number }>("/api/contributor/entries", { params });
-      setRows(data.entries); setTotal(data.total); setSelected(new Set());
-    } catch (e) { setError(errMsg(e)); } finally { setLoading(false); }
-  }, [f, offset]);
-  useEffect(() => { load(); }, [load, reloadKey]);
+  const params: Record<string, string> = { limit: String(PAGE), offset: String(offset) };
+  Object.entries(f).forEach(([k, v]) => { if (v) params[k] = v; });
+  const queryKey = JSON.stringify([params, reloadKey, nonce]);
+  // loading is derived: true until the reply for the current filters arrives
+  const loading = doneKey !== queryKey;
+  const load = () => setNonce((n) => n + 1);
+  useEffect(() => {
+    let live = true;
+    const p = JSON.parse(queryKey)[0] as Record<string, string>;
+    api.get<{ entries: DatasetEntry[]; total: number }>("/api/contributor/entries", { params: p })
+      .then(({ data }) => { if (live) { setRows(data.entries); setTotal(data.total); setSelected(new Set()); setError(null); } })
+      .catch((e) => { if (live) setError(errMsg(e)); })
+      .finally(() => { if (live) setDoneKey(queryKey); });
+    return () => { live = false; };
+  }, [queryKey]);
   useEffect(() => { const t = setTimeout(() => { setOffset(0); setF((x) => (x.search === search ? x : { ...x, search })); }, 300); return () => clearTimeout(t); }, [search]);
 
   const setFilter = (k: keyof Filters, v: string) => { setOffset(0); setF({ ...f, [k]: v }); };
@@ -60,7 +66,7 @@ export default function EntryList({ languages, isAdmin, mine = false, reloadKey 
 
   async function bulk(action: (typeof BULK)[number]["action"]) {
     setBulkBusy(action); setError(null);
-    try { await api.post("/api/admin/entries/bulk", { entry_ids: [...selected], action }); await load(); }
+    try { await api.post("/api/admin/entries/bulk", { entry_ids: [...selected], action }); load(); }
     catch (e) { setError(errMsg(e)); } finally { setBulkBusy(null); }
   }
   async function setStatus(e: DatasetEntry, status: EntryStatus) {

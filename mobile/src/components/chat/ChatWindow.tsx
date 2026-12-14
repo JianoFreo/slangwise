@@ -52,7 +52,6 @@ export default function ChatWindow({ sessionId, onBack, onRestart, onFinished }:
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
-    setSession(null); setResult(null);
     api.get<{ session: ChatSession }>(`/api/learner/chat/${sessionId}`).then((r) => setSession(r.data.session)).catch((e) => setError(errMsg(e)));
   }, [sessionId]);
 

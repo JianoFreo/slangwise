@@ -21,7 +21,7 @@ export default function EntryPicker({ languageCode, value, onChange }: { languag
   }, [value, known]);
 
   useEffect(() => {
-    if (q.trim().length < 2) { setResults([]); return; }
+    if (q.trim().length < 2) return;
     const t = setTimeout(() => {
       api.get<{ entries: DatasetEntry[] }>("/api/contributor/entries", { params: { language_code: languageCode, status: "approved", search: q, limit: 8 } })
         .then((r) => setResults(r.data.entries)).catch(() => setResults([]));
@@ -29,6 +29,7 @@ export default function EntryPicker({ languageCode, value, onChange }: { languag
     return () => clearTimeout(t);
   }, [q, languageCode]);
 
+  const shown = q.trim().length < 2 ? [] : results;
   return (
     <View style={{ gap: 8 }}>
       <Row wrap gap={6}>
@@ -42,9 +43,9 @@ export default function EntryPicker({ languageCode, value, onChange }: { languag
         {!value.length && <T variant="xs" tone={color.stone400}>None linked yet.</T>}
       </Row>
       <Input placeholder="Search approved entries to link..." value={q} onChangeText={setQ} autoCorrect={false} />
-      {results.length > 0 && (
+      {shown.length > 0 && (
         <View style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: color.stone200, backgroundColor: color.white, overflow: "hidden" }}>
-          {results.map((e, i) => {
+          {shown.map((e, i) => {
             const linked = value.includes(e.entry_id);
             return (
               <Pressable key={e.entry_id} disabled={linked} onPress={() => { onChange([...value, e.entry_id]); setKnown((k) => ({ ...k, [e.entry_id]: e })); setQ(""); }}
