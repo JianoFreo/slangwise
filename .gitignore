@@ -6,3 +6,4 @@ dist/
 *.tsbuildinfo
 .cache/
 tts/.venv/
+backend/src/db/migrations/002_seed.sql
